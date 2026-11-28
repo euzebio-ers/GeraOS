@@ -31,6 +31,7 @@ abstract final class Rotas {
 
   // Por cima das abas
   static const gravarOs = '/gravar';
+  static const tutorial = '/tutorial';
 
   /// Para onde a pessoa vai depois de entrar no app.
   static const paginaInicial = inicio;

@@ -47,6 +47,19 @@ class ConfiguracoesPage extends ConsumerWidget {
             ),
             const SizedBox(height: 32),
           ],
+          Text('Ajuda', style: tema.textTheme.titleMedium),
+          const SizedBox(height: 12),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: const Icon(Icons.school_outlined),
+              title: const Text('Como usar o GeraOS'),
+              subtitle: const Text('Rever o tutorial passo a passo'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(Rotas.tutorial),
+            ),
+          ),
+          const SizedBox(height: 32),
           Text('Aparência', style: tema.textTheme.titleMedium),
           const SizedBox(height: 12),
           SegmentedButton<ThemeMode>(
