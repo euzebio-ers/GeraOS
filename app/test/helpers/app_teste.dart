@@ -332,8 +332,9 @@ Future<SharedPreferences> montarApp(
   ClientesRepository? clientesRepository,
   OrdensServicoRepository? ordensServicoRepository,
   bool esperarAnimacoes = true,
+  bool tutorialVisto = true,
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({'tutorial_visto': tutorialVisto});
   final preferencias = await SharedPreferences.getInstance();
 
   await tester.pumpWidget(

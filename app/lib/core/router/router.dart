@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/ajuda/tutorial_page.dart';
+import '../../features/ajuda/tutorial_visto.dart';
 import '../../features/auth/data/estado_autenticacao.dart';
 import '../../features/auth/presentation/cadastro_page.dart';
 import '../../features/auth/presentation/login_page.dart';
@@ -71,7 +73,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       };
       if (destino != null) return local == destino ? null : irPara(destino);
 
-      // 4. Tudo pronto: das telas de entrada, segue para onde a pessoa
+      // 4. Primeiro acesso: o tutorial aparece uma vez, antes da Início.
+      if (local == Rotas.paginaInicial && !ref.read(tutorialVistoProvider)) {
+        return Rotas.tutorial;
+      }
+
+      // 5. Tudo pronto: das telas de entrada, segue para onde a pessoa
       //    queria ir, ou para a página inicial.
       return telaDeEntrada ? (pedido ?? Rotas.paginaInicial) : null;
     },
@@ -207,6 +214,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rotas.gravarOs,
         builder: (context, state) => const GravarOsPage(),
+      ),
+      GoRoute(
+        path: Rotas.tutorial,
+        builder: (context, state) => const TutorialPage(),
       ),
     ],
   );
