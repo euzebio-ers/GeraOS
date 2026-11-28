@@ -1,11 +1,11 @@
 {
-    "name": "geraos",
-    "short_name": "geraos",
+    "name": "GeraOS",
+    "short_name": "GeraOS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B7A62",
+    "theme_color": "#0B7A62",
+    "description": "Ordens de serviço para assistências técnicas",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
