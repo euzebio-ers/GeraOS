@@ -1,0 +1,61 @@
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-web
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Build e publicação na Vercel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.1
+          channel: stable
+          cache: true
+
+      - name: Dependências
+        working-directory: app
+        run: flutter pub get
+
+      - name: Configuração de produção
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || { echo "Falta o secret SUPABASE_URL"; exit 1; }
+          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "Falta o secret SUPABASE_PUBLISHABLE_KEY"; exit 1; }
+          jq -n \
+            --arg url "$SUPABASE_URL" \
+            --arg chave "$SUPABASE_PUBLISHABLE_KEY" \
+            '{AMBIENTE: "producao", SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $chave}' \
+            > env/producao.json
+
+      - name: Build web
+        working-directory: app
+        run: flutter build web --release --dart-define-from-file=env/producao.json
+
+      - name: Montar pacote da Vercel
+        run: |
+          mkdir -p .vercel/output/static
+          cp -R app/build/web/. .vercel/output/static/
+          cp deploy/vercel/config.json .vercel/output/config.json
+
+      - name: Publicar
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token "$VERCEL_TOKEN"

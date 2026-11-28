@@ -10,3 +10,6 @@
 app/env/*.json
 !app/env/exemplo.json
 .idea/
+
+# Vercel
+.vercel/
