@@ -83,4 +83,21 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.scrollBehavior!.dragDevices, contains(PointerDeviceKind.mouse));
   });
+
+  testWidgets('O diálogo de desconto não estica numa tela larga', (
+    tester,
+  ) async {
+    await _abrirDetalhe(tester, StatusOs.emAnalise);
+
+    await tester.ensureVisible(find.text('Desconto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Desconto'));
+    await tester.pumpAndSettle();
+
+    final formulario = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(Form),
+    );
+    expect(tester.getSize(formulario).width, lessThanOrEqualTo(480));
+  });
 }

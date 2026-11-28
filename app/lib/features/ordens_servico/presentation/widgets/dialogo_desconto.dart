@@ -116,7 +116,7 @@ class _DialogoDescontoState extends State<_DialogoDesconto> {
     return AlertDialog(
       title: const Text('Desconto'),
       content: SizedBox(
-        width: double.maxFinite,
+        width: 480,
         child: Form(
           key: _formKey,
           child: Column(
