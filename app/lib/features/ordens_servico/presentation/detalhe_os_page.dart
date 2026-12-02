@@ -32,6 +32,7 @@ class DetalheOsPage extends ConsumerWidget {
     return ref
         .watch(detalheOsProvider(osId))
         .when(
+          skipLoadingOnReload: true,
           loading: () => Scaffold(
             appBar: AppBar(),
             body: const Center(child: CircularProgressIndicator()),
