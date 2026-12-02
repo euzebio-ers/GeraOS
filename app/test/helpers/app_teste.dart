@@ -227,6 +227,7 @@ class OrdensServicoRepositoryFalso implements OrdensServicoRepository {
   double? descontoSalvo;
   double? percentualSalvo;
   DadosItem? itemSalvo;
+  bool? garantiaSalva;
   String? itemRemovido;
 
   /// O que `faturamentoDoMes` devolve (zero, se não for definido).
@@ -296,6 +297,11 @@ class OrdensServicoRepositoryFalso implements OrdensServicoRepository {
   @override
   Future<void> salvarDiagnostico(String osId, String? diagnostico) async {
     diagnosticoSalvo = diagnostico;
+  }
+
+  @override
+  Future<void> salvarGarantia(String osId, bool temGarantia) async {
+    garantiaSalva = temGarantia;
   }
 
   @override

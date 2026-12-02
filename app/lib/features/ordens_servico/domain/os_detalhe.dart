@@ -106,6 +106,7 @@ class OsDetalhe {
     this.acessorios,
     this.desconto = 0,
     this.descontoPercentual,
+    this.temGarantia = true,
     this.valorTotal = 0,
     this.previsaoEntrega,
     this.origem = 'manual',
@@ -125,6 +126,7 @@ class OsDetalhe {
     acessorios: json['acessorios'] as String?,
     desconto: (json['desconto'] as num?)?.toDouble() ?? 0,
     descontoPercentual: (json['desconto_percentual'] as num?)?.toDouble(),
+    temGarantia: json['tem_garantia'] as bool? ?? true,
     valorTotal: (json['valor_total'] as num?)?.toDouble() ?? 0,
     previsaoEntrega: json['previsao_entrega'] == null
         ? null
@@ -157,6 +159,9 @@ class OsDetalhe {
 
   /// Desconto em porcentagem, ou `null` quando o desconto é em reais.
   final double? descontoPercentual;
+
+  /// Se a OS tem garantia: com garantia, os termos saem no PDF.
+  final bool temGarantia;
   final double valorTotal;
   final DateTime? previsaoEntrega;
 
