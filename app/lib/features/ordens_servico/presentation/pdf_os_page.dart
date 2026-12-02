@@ -43,6 +43,7 @@ class PdfOsPage extends ConsumerWidget {
         canChangePageFormat: false,
         canChangeOrientation: false,
         canDebug: false,
+        maxPageWidth: 700,
         loadingWidget: const CircularProgressIndicator(),
       );
     }

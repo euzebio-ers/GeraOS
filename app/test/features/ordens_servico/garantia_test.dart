@@ -124,4 +124,40 @@ void main() {
     final chave = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
     expect(chave.onChanged, isNull);
   });
+
+  testWidgets('O aviso de garantia salva some em poucos segundos', (
+    tester,
+  ) async {
+    await _abrirDetalhe(tester, _os());
+    await tester.ensureVisible(find.text('Com garantia'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Com garantia'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('OS sem garantia.'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 3500));
+    await tester.pumpAndSettle();
+    expect(find.text('OS sem garantia.'), findsNothing);
+  });
+
+  testWidgets('Em tela larga o aviso não cobre os botões de baixo', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _abrirDetalhe(tester, _os());
+    await tester.ensureVisible(find.text('Com garantia'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Com garantia'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final aviso = tester.getRect(find.text('OS sem garantia.'));
+    final botao = tester.getRect(find.text('Mudar status'));
+    expect(aviso.bottom, lessThanOrEqualTo(botao.top));
+  });
 }
