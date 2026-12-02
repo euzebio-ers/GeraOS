@@ -7,6 +7,7 @@ import '../../ajuda/topicos_ajuda.dart';
 import '../../../core/formatting/datas.dart';
 import '../../../core/formatting/moeda.dart';
 import '../../../core/formatting/telefone.dart';
+import '../../../core/layout/larguras.dart';
 import '../../../core/widgets/avatar_iniciais.dart';
 import '../../../core/widgets/lista_formulario.dart';
 import '../../organizacao/data/estado_organizacao.dart';
@@ -87,12 +88,33 @@ class _Detalhe extends ConsumerWidget {
     String sucesso,
   ) async {
     final mensagens = ScaffoldMessenger.of(context);
+    // Em tela larga o aviso sairia por cima de "Enviar OS" e "Mudar status".
+    final margem = MediaQuery.sizeOf(context).width >= Larguras.menuLateral
+        ? const EdgeInsets.fromLTRB(16, 0, 16, 88)
+        : null;
     try {
       await acao(ref.read(ordensServicoRepositoryProvider));
       ref.read(atualizacaoOsProvider.notifier).avisar();
-      mensagens.showSnackBar(SnackBar(content: Text(sucesso)));
+      mensagens
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(sucesso),
+            duration: const Duration(seconds: 3),
+            showCloseIcon: true,
+            margin: margem,
+          ),
+        );
     } on FalhaOs catch (falha) {
-      mensagens.showSnackBar(SnackBar(content: Text(falha.mensagem)));
+      mensagens
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(falha.mensagem),
+            showCloseIcon: true,
+            margin: margem,
+          ),
+        );
     }
   }
 

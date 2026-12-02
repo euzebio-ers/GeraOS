@@ -141,6 +141,13 @@ Future<Uint8List> gerarPdfOs({
               empresa.termosGarantia!,
               style: pw.TextStyle(fontSize: 8.5, color: _cinza),
             ),
+          ])
+        else
+          _secao('Garantia', [
+            pw.Text(
+              'Com garantia.',
+              style: pw.TextStyle(fontSize: 8.5, color: _cinza),
+            ),
           ]),
         pw.SizedBox(height: 44),
         pw.Row(
