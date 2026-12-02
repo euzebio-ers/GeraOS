@@ -40,6 +40,7 @@ class _DialogoItemState extends State<_DialogoItem> {
   final _formKey = GlobalKey<FormState>();
 
   late String _tipo = widget.item?.tipo ?? 'servico';
+  late bool _trazida = widget.item?.trazidaPeloCliente ?? false;
   late final _descricao = TextEditingController(text: widget.item?.descricao);
   late final _quantidade = TextEditingController(
     text: _textoQuantidade(widget.item?.quantidade ?? 1),
@@ -76,6 +77,7 @@ class _DialogoItemState extends State<_DialogoItem> {
           descricao: _descricao.text.trim(),
           quantidade: textoParaValor(_quantidade.text)!,
           valorUnitario: textoParaValor(_valor.text)!,
+          trazidaPeloCliente: _trazida,
         ),
       ),
     );
@@ -102,8 +104,10 @@ class _DialogoItemState extends State<_DialogoItem> {
                     ButtonSegment(value: 'peca', label: Text('Peça')),
                   ],
                   selected: {_tipo},
-                  onSelectionChanged: (selecao) =>
-                      setState(() => _tipo = selecao.first),
+                  onSelectionChanged: (selecao) => setState(() {
+                    _tipo = selecao.first;
+                    if (_tipo != 'peca') _trazida = false;
+                  }),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -161,6 +165,16 @@ class _DialogoItemState extends State<_DialogoItem> {
                     ),
                   ],
                 ),
+                if (_tipo == 'peca')
+                  CheckboxListTile(
+                    value: _trazida,
+                    onChanged: (marcado) =>
+                        setState(() => _trazida = marcado ?? false),
+                    title: const Text('Peça trazida pelo cliente'),
+                    subtitle: const Text('Fica na OS, mas não entra no total.'),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                  ),
               ],
             ),
           ),
