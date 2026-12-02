@@ -138,6 +138,13 @@ class OrdensServicoRepository {
         .eq('id', osId),
   );
 
+  Future<void> salvarGarantia(String osId, bool temGarantia) => _alterar(
+    () => _supabase
+        .from('ordens_servico')
+        .update({'tem_garantia': temGarantia})
+        .eq('id', osId),
+  );
+
   /// Desconto em reais (`valor`) ou em porcentagem (`percentual`). Com
   /// porcentagem, o banco calcula o valor em reais e o refaz sempre que os
   /// itens mudam. O total é recalculado pelo banco (RN008).

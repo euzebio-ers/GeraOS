@@ -153,6 +153,19 @@ class _Detalhe extends ConsumerWidget {
     );
   }
 
+  Future<void> _alterarGarantia(
+    BuildContext context,
+    WidgetRef ref,
+    bool temGarantia,
+  ) {
+    return _executar(
+      context,
+      ref,
+      (repositorio) => repositorio.salvarGarantia(os.id, temGarantia),
+      temGarantia ? 'OS com garantia.' : 'OS sem garantia.',
+    );
+  }
+
   Future<void> _editarItem(
     BuildContext context,
     WidgetRef ref, [
@@ -221,6 +234,9 @@ class _Detalhe extends ConsumerWidget {
             os: os,
             aoEditarDiagnostico: _editavel
                 ? () => _editarDiagnostico(context, ref)
+                : null,
+            aoAlterarGarantia: _editavel
+                ? (valor) => _alterarGarantia(context, ref, valor)
                 : null,
           ),
           const SizedBox(height: 12),
@@ -502,10 +518,15 @@ class _CartaoCliente extends StatelessWidget {
 }
 
 class _CartaoEquipamento extends StatelessWidget {
-  const _CartaoEquipamento({required this.os, this.aoEditarDiagnostico});
+  const _CartaoEquipamento({
+    required this.os,
+    this.aoEditarDiagnostico,
+    this.aoAlterarGarantia,
+  });
 
   final OsDetalhe os;
   final VoidCallback? aoEditarDiagnostico;
+  final ValueChanged<bool>? aoAlterarGarantia;
 
   @override
   Widget build(BuildContext context) {
@@ -548,6 +569,18 @@ class _CartaoEquipamento extends StatelessWidget {
               const _Rotulo('Acessórios deixados'),
               Text(os.acessorios!),
             ],
+            const SizedBox(height: 6),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Com garantia'),
+              subtitle: Text(
+                os.temGarantia
+                    ? 'Os termos de garantia saem no PDF.'
+                    : 'O PDF mostra "Sem garantia".',
+              ),
+              value: os.temGarantia,
+              onChanged: aoAlterarGarantia,
+            ),
           ],
         ),
       ),

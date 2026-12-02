@@ -128,7 +128,14 @@ Future<Uint8List> gerarPdfOs({
             _totais(os),
           ],
         ]),
-        if (empresa.termosGarantia != null)
+        if (!os.temGarantia)
+          _secao('Garantia', [
+            pw.Text(
+              'Sem garantia.',
+              style: pw.TextStyle(fontSize: 8.5, color: _cinza),
+            ),
+          ])
+        else if (empresa.termosGarantia != null)
           _secao('Garantia', [
             pw.Text(
               empresa.termosGarantia!,
