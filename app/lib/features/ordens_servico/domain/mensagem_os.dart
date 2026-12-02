@@ -21,7 +21,8 @@ String mensagemWhatsApp(OsDetalhe os, {required String empresa}) {
       'O orçamento de $equipamento ficou pronto (OS $numero):',
       '',
       for (final item in os.itens)
-        '• ${item.descricao}: ${formatarMoeda(item.total)}',
+        '• ${item.descricao}: '
+            '${item.trazidaPeloCliente ? 'peça do cliente' : formatarMoeda(item.total)}',
       if (os.desconto > 0) '• Desconto: - ${formatarMoeda(os.desconto)}',
       if (total != null) '*Total: $total*',
       '',

@@ -276,7 +276,7 @@ pw.Widget _tabelaItens(OsDetalhe os) {
           item.tipo == 'peca' ? 'Peça' : 'Serviço',
           _quantidade(item.quantidade),
           formatarMoeda(item.valorUnitario),
-          formatarMoeda(item.total),
+          item.trazidaPeloCliente ? 'do cliente' : formatarMoeda(item.total),
         ],
     ],
     border: null,
@@ -304,7 +304,7 @@ pw.Widget _tabelaItens(OsDetalhe os) {
 }
 
 pw.Widget _totais(OsDetalhe os) {
-  final subtotal = os.itens.fold<double>(0, (soma, item) => soma + item.total);
+  final subtotal = os.subtotal;
 
   pw.Widget linha(String rotulo, String valor, {bool destaque = false}) {
     final estilo = pw.TextStyle(

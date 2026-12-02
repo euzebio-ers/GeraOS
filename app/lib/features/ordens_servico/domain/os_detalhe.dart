@@ -8,6 +8,7 @@ class ItemOs {
     required this.descricao,
     required this.quantidade,
     required this.valorUnitario,
+    this.trazidaPeloCliente = false,
   });
 
   factory ItemOs.deJson(Map<String, dynamic> json) => ItemOs(
@@ -16,6 +17,7 @@ class ItemOs {
     descricao: json['descricao'] as String,
     quantidade: (json['quantidade'] as num).toDouble(),
     valorUnitario: (json['valor_unitario'] as num).toDouble(),
+    trazidaPeloCliente: json['trazida_pelo_cliente'] as bool? ?? false,
   );
 
   final String id;
@@ -26,7 +28,14 @@ class ItemOs {
   final double quantidade;
   final double valorUnitario;
 
+  /// Peça que o cliente trouxe: aparece na OS, mas não é cobrada.
+  final bool trazidaPeloCliente;
+
+  /// Valor do item (quantidade x valor unitário), cobrado ou não.
   double get total => quantidade * valorUnitario;
+
+  /// O que entra na soma da OS: zero se a peça é do cliente.
+  double get valorCobrado => trazidaPeloCliente ? 0 : total;
 }
 
 /// Uma mudança de status no histórico da OS.
@@ -162,5 +171,5 @@ class OsDetalhe {
 
   /// Soma dos itens, antes do desconto.
   double get subtotal =>
-      itens.fold<double>(0, (soma, item) => soma + item.total);
+      itens.fold<double>(0, (soma, item) => soma + item.valorCobrado);
 }

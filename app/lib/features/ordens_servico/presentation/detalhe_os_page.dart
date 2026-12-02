@@ -614,7 +614,16 @@ class _CartaoOrcamento extends StatelessWidget {
                                     '${item.descricao}',
                         ),
                       ),
-                      Text(formatarMoeda(item.total)),
+                      if (item.trazidaPeloCliente)
+                        Text(
+                          'peça do cliente',
+                          style: TextStyle(
+                            fontStyle: FontStyle.italic,
+                            color: tema.colorScheme.onSurfaceVariant,
+                          ),
+                        )
+                      else
+                        Text(formatarMoeda(item.total)),
                       if (editarItem != null) const _IconeEditar(),
                     ],
                   ),
