@@ -51,6 +51,8 @@ void main() {
   test('As transições do app são as mesmas do banco (RN007)', () {
     const doBanco = {
       'aberta>em_analise',
+      'aberta>aguardando_aprovacao',
+      'aberta>em_andamento',
       'aberta>cancelada',
       'em_analise>aguardando_aprovacao',
       'em_analise>em_andamento',

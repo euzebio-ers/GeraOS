@@ -193,7 +193,7 @@ class _Acoes extends StatelessWidget {
   }
 }
 
-/// "Hoje na bancada": os três contadores coloridos.
+/// "Hoje na bancada": os quatro contadores coloridos.
 class _Bancada extends StatelessWidget {
   const _Bancada({required this.contagem, required this.aoAbrir});
 
@@ -231,6 +231,22 @@ class _Bancada extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
+              Expanded(
+                child: _Contador(
+                  quantidade: contar(FiltroStatus.emAnalise),
+                  rotulo: 'Em análise',
+                  cor: cores.emAnalise,
+                  aoTocar: () => aoAbrir(FiltroStatus.emAnalise),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Expanded(
                 child: _Contador(
                   quantidade: contar(FiltroStatus.emAndamento),
@@ -285,7 +301,7 @@ class _SecaoUltimas extends StatelessWidget {
   }
 }
 
-/// Um dos três quadros coloridos do "Hoje na bancada".
+/// Um dos quadros coloridos do "Hoje na bancada".
 class _Contador extends StatelessWidget {
   const _Contador({
     required this.quantidade,
