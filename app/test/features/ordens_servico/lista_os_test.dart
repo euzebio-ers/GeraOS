@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geraos/core/formatting/datas.dart';
+import 'package:geraos/core/widgets/rolagem_horizontal.dart';
 import 'package:geraos/features/ordens_servico/domain/filtro_status.dart';
 import 'package:geraos/features/ordens_servico/domain/os_resumo.dart';
 import 'package:geraos/features/ordens_servico/domain/status_os.dart';
@@ -64,13 +65,14 @@ void main() {
     expect(dataHoraCurta(DateTime(2026, 11, 3, 9), agora: agora), 'ontem');
   });
 
-  test('O filtro Pendente soma aberta e em análise', () {
+  test('Pendente conta só as abertas; Em análise tem o seu filtro', () {
     final contagem = {
       StatusOs.aberta: 2,
       StatusOs.emAnalise: 1,
       StatusOs.pronta: 4,
     };
-    expect(FiltroStatus.pendente.contar(contagem), 3);
+    expect(FiltroStatus.pendente.contar(contagem), 2);
+    expect(FiltroStatus.emAnalise.contar(contagem), 1);
     expect(FiltroStatus.todas.contar(contagem), 7);
   });
 
@@ -89,7 +91,14 @@ void main() {
   testWidgets('O filtro mostra só as OS do status escolhido', (tester) async {
     await abrirOrdens(tester);
 
-    await tester.ensureVisible(find.text('Em andamento 1'));
+    await tester.scrollUntilVisible(
+      find.text('Em andamento 1'),
+      100,
+      scrollable: find.descendant(
+        of: find.byType(RolagemHorizontal),
+        matching: find.byType(Scrollable),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Em andamento 1'));
     await tester.pumpAndSettle();

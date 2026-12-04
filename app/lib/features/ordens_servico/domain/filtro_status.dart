@@ -3,7 +3,8 @@ import 'status_os.dart';
 /// Filtros da lista de OS, com os nomes que aparecem na tela.
 enum FiltroStatus {
   todas('Todas', []),
-  pendente('Pendente', [StatusOs.aberta, StatusOs.emAnalise]),
+  pendente('Pendente', [StatusOs.aberta]),
+  emAnalise('Em análise', [StatusOs.emAnalise]),
   aguardandoAprovacao('Aguardando aprovação', [StatusOs.aguardandoAprovacao]),
   emAndamento('Em andamento', [StatusOs.emAndamento]),
   pronta('Pronta p/ retirar', [StatusOs.pronta]),

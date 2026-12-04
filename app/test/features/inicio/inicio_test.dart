@@ -68,7 +68,8 @@ void main() {
   testWidgets('Hoje na bancada mostra as quantidades', (tester) async {
     await abrirInicio(tester, _tecnico);
 
-    expect(find.bySemanticsLabel('2 Pendentes'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 Pendentes'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 Em análise'), findsOneWidget);
     expect(find.bySemanticsLabel('1 Em andamento'), findsOneWidget);
     expect(find.bySemanticsLabel('1 Prontas p/ retirar'), findsOneWidget);
   });
@@ -76,6 +77,8 @@ void main() {
   testWidgets('Tocar num contador abre as Ordens já filtradas', (tester) async {
     await abrirInicio(tester, _tecnico);
 
+    await tester.ensureVisible(find.text('Prontas p/ retirar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Prontas p/ retirar'));
     await tester.pumpAndSettle();
 

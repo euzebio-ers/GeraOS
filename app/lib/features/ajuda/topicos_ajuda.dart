@@ -5,9 +5,11 @@ enum TopicoAjuda {
     'Toda OS passa pelas etapas Pendente, Em andamento, Pronta para retirar '
         'e Concluída. Use "Mudar status" para avançar: o app mostra só os '
         'próximos passos possíveis.',
-    'Pendente reúne a OS recém-aberta e a que está em análise. Quando o '
-        'orçamento precisa do "sim" do cliente, use "Aguardando aprovação" '
-        'antes de começar o conserto.',
+    'Pendente é a OS recém-aberta. "Em análise" é opcional: use quando o '
+        'técnico começar a investigar o defeito. Da OS Pendente dá para ir '
+        'direto para "Aguardando aprovação" ou "Em andamento".',
+    'Quando o orçamento precisa do "sim" do cliente, use "Aguardando '
+        'aprovação" antes de começar o conserto.',
     'Para cancelar, é preciso informar o motivo. Uma OS concluída só pode '
         'ser reaberta por um administrador, em caso de retorno na garantia.',
     'Cada mudança fica registrada no histórico, com quem fez e quando.',
@@ -25,9 +27,9 @@ enum TopicoAjuda {
         'ser alterado.',
   ]),
   bancada('Hoje na bancada', [
-    'Mostra quantas OS estão em cada etapa agora: Pendentes (abertas ou em '
-        'análise), Em andamento (em conserto) e Prontas para retirar '
-        '(esperando o cliente).',
+    'Mostra quantas OS estão em cada etapa agora: Pendentes (recém-abertas), '
+        'Em análise (sendo investigadas), Em andamento (em conserto) e '
+        'Prontas para retirar (esperando o cliente).',
     'Toque em um dos números para abrir a lista de OS já filtrada.',
   ]),
   faturamento('Faturamento do mês', [

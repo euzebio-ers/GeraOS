@@ -23,6 +23,7 @@ class CoresGeraOs extends ThemeExtension<CoresGeraOs> {
     required this.cartaoGravarTexto,
     required this.cartaoGravarSubtexto,
     required this.pendente,
+    required this.emAnalise,
     required this.aguardandoAprovacao,
     required this.emAndamento,
     required this.pronta,
@@ -40,6 +41,7 @@ class CoresGeraOs extends ThemeExtension<CoresGeraOs> {
 
   /// Etiquetas de status da OS.
   final CorStatus pendente;
+  final CorStatus emAnalise;
   final CorStatus aguardandoAprovacao;
   final CorStatus emAndamento;
   final CorStatus pronta;
@@ -48,6 +50,7 @@ class CoresGeraOs extends ThemeExtension<CoresGeraOs> {
 
   List<CorStatus> get todosOsStatus => [
     pendente,
+    emAnalise,
     aguardandoAprovacao,
     emAndamento,
     pronta,
@@ -61,6 +64,7 @@ class CoresGeraOs extends ThemeExtension<CoresGeraOs> {
     cartaoGravarTexto: Color(0xFFFFFFFF),
     cartaoGravarSubtexto: Color(0xFFCFE3DB),
     pendente: CorStatus(fundo: Color(0xFFFFF3D6), texto: Color(0xFF6B4600)),
+    emAnalise: CorStatus(fundo: Color(0xFFFBE4F0), texto: Color(0xFF8A1450)),
     aguardandoAprovacao: CorStatus(
       fundo: Color(0xFFEFE7FB),
       texto: Color(0xFF5B2C91),
@@ -77,6 +81,7 @@ class CoresGeraOs extends ThemeExtension<CoresGeraOs> {
     cartaoGravarTexto: Color(0xFFECEFEC),
     cartaoGravarSubtexto: Color(0xFFA3AAAE),
     pendente: CorStatus(fundo: Color(0xFF33290F), texto: Color(0xFFF5C86A)),
+    emAnalise: CorStatus(fundo: Color(0xFF3A1229), texto: Color(0xFFF5A3CB)),
     aguardandoAprovacao: CorStatus(
       fundo: Color(0xFF2A1E40),
       texto: Color(0xFFCDB4F5),
@@ -111,6 +116,7 @@ class CoresGeraOs extends ThemeExtension<CoresGeraOs> {
         t,
       )!,
       pendente: CorStatus.lerp(pendente, outro.pendente, t),
+      emAnalise: CorStatus.lerp(emAnalise, outro.emAnalise, t),
       aguardandoAprovacao: CorStatus.lerp(
         aguardandoAprovacao,
         outro.aguardandoAprovacao,

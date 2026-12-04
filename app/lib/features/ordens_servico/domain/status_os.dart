@@ -3,7 +3,7 @@ import '../../../core/theme/cores_geraos.dart';
 /// Os status de uma OS, iguais ao tipo `status_os` do banco.
 enum StatusOs {
   aberta('aberta', 'Pendente'),
-  emAnalise('em_analise', 'Pendente'),
+  emAnalise('em_analise', 'Em análise'),
   aguardandoAprovacao('aguardando_aprovacao', 'Aguardando aprovação'),
   emAndamento('em_andamento', 'Em andamento'),
   pronta('pronta', 'Pronta p/ retirar'),
@@ -18,8 +18,8 @@ enum StatusOs {
   /// Como o status aparece nas etiquetas e nos filtros.
   final String rotulo;
 
-  /// Nome mais preciso, usado no histórico e na mudança de status,
-  /// onde "Pendente → Pendente" (aberta → em análise) não diria nada.
+  /// Nome mais preciso, usado no histórico e na mudança de status: a
+  /// etiqueta de uma OS aberta diz "Pendente", mas aqui ela é "Aberta".
   String get rotuloDetalhado => switch (this) {
     StatusOs.aberta => 'Aberta',
     StatusOs.emAnalise => 'Em análise',
@@ -33,7 +33,12 @@ enum StatusOs {
   /// (volta para "em análise") é exclusiva de administradores e é
   /// tratada à parte, por isso não aparece aqui.
   List<StatusOs> get proximos => switch (this) {
-    StatusOs.aberta => const [StatusOs.emAnalise, StatusOs.cancelada],
+    StatusOs.aberta => const [
+      StatusOs.emAnalise,
+      StatusOs.aguardandoAprovacao,
+      StatusOs.emAndamento,
+      StatusOs.cancelada,
+    ],
     StatusOs.emAnalise => const [
       StatusOs.aguardandoAprovacao,
       StatusOs.emAndamento,
@@ -57,7 +62,8 @@ enum StatusOs {
 
   /// Cores da etiqueta, de acordo com o tema atual.
   CorStatus cor(CoresGeraOs cores) => switch (this) {
-    StatusOs.aberta || StatusOs.emAnalise => cores.pendente,
+    StatusOs.aberta => cores.pendente,
+    StatusOs.emAnalise => cores.emAnalise,
     StatusOs.aguardandoAprovacao => cores.aguardandoAprovacao,
     StatusOs.emAndamento => cores.emAndamento,
     StatusOs.pronta => cores.pronta,
