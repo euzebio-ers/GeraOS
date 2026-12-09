@@ -25,6 +25,9 @@ Future<void> main() async {
   await Supabase.initialize(
     url: Ambiente.supabaseUrl,
     publishableKey: Ambiente.supabasePublishableKey,
+    authOptions: const FlutterAuthClientOptions(
+      authFlowType: AuthFlowType.implicit,
+    ),
   );
 
   runApp(
