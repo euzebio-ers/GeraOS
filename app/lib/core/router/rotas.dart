@@ -9,6 +9,7 @@ abstract final class Rotas {
   static const novaSenha = '/nova-senha';
   static const preparando = '/preparando';
   static const configurarOrganizacao = '/empresa/nova';
+  static const acessoRemovido = '/acesso-removido';
 
   // Abas
   static const inicio = '/inicio';
@@ -46,5 +47,5 @@ abstract final class Rotas {
   static const publicas = {login, cadastro, recuperarSenha};
 
   /// Telas do caminho entre o login e o app pronto para uso.
-  static const entrada = {preparando, configurarOrganizacao};
+  static const entrada = {preparando, configurarOrganizacao, acessoRemovido};
 }
