@@ -8,6 +8,9 @@ import 'package:flutter/services.dart';
 /// lista horizontal (como os filtros) ela não fazia nada. Aqui a roda
 /// move a lista para o lado. Use só onde não há rolagem vertical por perto,
 /// senão a roda deixaria de rolar a tela.
+///
+/// Quando há mais itens escondidos de um lado, a borda daquele lado mostra
+/// um degradê com uma seta, para deixar claro que dá para arrastar.
 class RolagemHorizontal extends StatefulWidget {
   const RolagemHorizontal({super.key, required this.children, this.padding});
 
@@ -20,11 +23,31 @@ class RolagemHorizontal extends StatefulWidget {
 
 class _RolagemHorizontalState extends State<RolagemHorizontal> {
   final _controle = ScrollController();
+  bool _maisEsquerda = false;
+  bool _maisDireita = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controle.hasClients) _atualizarBordas(_controle.position);
+    });
+  }
 
   @override
   void dispose() {
     _controle.dispose();
     super.dispose();
+  }
+
+  void _atualizarBordas(ScrollMetrics metricas) {
+    final esquerda = metricas.pixels > 4;
+    final direita = metricas.pixels < metricas.maxScrollExtent - 4;
+    if (esquerda == _maisEsquerda && direita == _maisDireita) return;
+    setState(() {
+      _maisEsquerda = esquerda;
+      _maisDireita = direita;
+    });
   }
 
   void _aoRolar(PointerSignalEvent evento) {
@@ -42,15 +65,76 @@ class _RolagemHorizontalState extends State<RolagemHorizontal> {
     _controle.jumpTo(destino);
   }
 
+  Widget _borda({required Key chave, required bool aEsquerda}) {
+    final tema = Theme.of(context);
+    final fundo = tema.scaffoldBackgroundColor;
+
+    return Positioned(
+      key: chave,
+      top: 0,
+      bottom: 0,
+      left: aEsquerda ? 0 : null,
+      right: aEsquerda ? null : 0,
+      width: 36,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: aEsquerda ? Alignment.centerLeft : Alignment.centerRight,
+              end: aEsquerda ? Alignment.centerRight : Alignment.centerLeft,
+              colors: [fundo, fundo.withValues(alpha: 0)],
+            ),
+          ),
+          child: Align(
+            alignment: aEsquerda ? Alignment.centerLeft : Alignment.centerRight,
+            child: Icon(
+              aEsquerda
+                  ? Icons.chevron_left_rounded
+                  : Icons.chevron_right_rounded,
+              size: 22,
+              color: tema.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Listener(
       onPointerSignal: _aoRolar,
-      child: ListView(
-        controller: _controle,
-        scrollDirection: Axis.horizontal,
-        padding: widget.padding,
-        children: widget.children,
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (notificacao) {
+          _atualizarBordas(notificacao.metrics);
+          return false;
+        },
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notificacao) {
+            _atualizarBordas(notificacao.metrics);
+            return false;
+          },
+          child: Stack(
+            children: [
+              ListView(
+                controller: _controle,
+                scrollDirection: Axis.horizontal,
+                padding: widget.padding,
+                children: widget.children,
+              ),
+              if (_maisEsquerda)
+                _borda(
+                  chave: const Key('rolagem-mais-esquerda'),
+                  aEsquerda: true,
+                ),
+              if (_maisDireita)
+                _borda(
+                  chave: const Key('rolagem-mais-direita'),
+                  aEsquerda: false,
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
