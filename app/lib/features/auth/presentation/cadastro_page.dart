@@ -9,7 +9,10 @@ import '../domain/falha_autenticacao.dart';
 import '../domain/resultado_cadastro.dart';
 
 class CadastroPage extends ConsumerStatefulWidget {
-  const CadastroPage({super.key});
+  const CadastroPage({super.key, this.destino});
+
+  /// Para onde ir depois de entrar (o parâmetro "de" do endereço).
+  final String? destino;
 
   @override
   ConsumerState<CadastroPage> createState() => _CadastroPageState();
@@ -29,6 +32,17 @@ class _CadastroPageState extends ConsumerState<CadastroPage> {
 
   /// Preenchido quando o cadastro exige confirmação por e-mail.
   String? _emailEnviado;
+
+  /// A pessoa veio pelo link de um convite: a conta não cria empresa.
+  bool get _porConvite => Rotas.ehConvite(widget.destino);
+
+  /// O login, levando junto o convite (ou outro destino), se houver.
+  String get _login => widget.destino == null
+      ? Rotas.login
+      : Uri(
+          path: Rotas.login,
+          queryParameters: {'de': widget.destino},
+        ).toString();
 
   @override
   void dispose() {
@@ -52,10 +66,11 @@ class _CadastroPageState extends ConsumerState<CadastroPage> {
       final resultado = await ref
           .read(authRepositoryProvider)
           .cadastrar(
-            nomeOrganizacao: _nomeOrganizacao.text,
+            nomeOrganizacao: _porConvite ? '' : _nomeOrganizacao.text,
             nome: _nome.text,
             email: _email.text,
             senha: _senha.text,
+            caminhoDeVolta: _porConvite ? widget.destino : null,
           );
       if (resultado == ResultadoCadastro.confirmarEmail && mounted) {
         setState(() => _emailEnviado = _email.text.trim());
@@ -96,19 +111,28 @@ class _CadastroPageState extends ConsumerState<CadastroPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextFormField(
-              controller: _nomeOrganizacao,
-              decoration: const InputDecoration(
-                labelText: 'Nome da empresa',
-                hintText: 'Ex.: TecFix Assistência',
+            if (_porConvite) ...[
+              const Text(
+                'Você vai entrar na equipe pelo convite, então não '
+                'é preciso informar a empresa.',
+                textAlign: TextAlign.center,
               ),
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.organizationName],
-              validator: Validadores.nomeOrganizacao,
-              enabled: !_carregando,
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 24),
+            ] else ...[
+              TextFormField(
+                controller: _nomeOrganizacao,
+                decoration: const InputDecoration(
+                  labelText: 'Nome da empresa',
+                  hintText: 'Ex.: TecFix Assistência',
+                ),
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.organizationName],
+                validator: Validadores.nomeOrganizacao,
+                enabled: !_carregando,
+              ),
+              const SizedBox(height: 16),
+            ],
             TextFormField(
               controller: _nome,
               decoration: const InputDecoration(labelText: 'Seu nome'),
@@ -180,7 +204,7 @@ class _CadastroPageState extends ConsumerState<CadastroPage> {
             ),
             const SizedBox(height: 8),
             TextButton(
-              onPressed: _carregando ? null : () => context.go(Rotas.login),
+              onPressed: _carregando ? null : () => context.go(_login),
               child: const Text('Já tenho conta'),
             ),
           ],
@@ -214,7 +238,7 @@ class _CadastroPageState extends ConsumerState<CadastroPage> {
         ),
         const SizedBox(height: 24),
         FilledButton(
-          onPressed: () => context.go(Rotas.login),
+          onPressed: () => context.go(_login),
           child: const Text('Voltar para o login'),
         ),
       ],

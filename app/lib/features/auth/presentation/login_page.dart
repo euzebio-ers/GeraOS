@@ -8,7 +8,10 @@ import '../data/auth_repository.dart';
 import '../domain/falha_autenticacao.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.destino});
+
+  /// Para onde ir depois de entrar (o parâmetro "de" do endereço).
+  final String? destino;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -22,6 +25,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _carregando = false;
   bool _senhaVisivel = false;
   String? _erro;
+
+  /// O cadastro, levando junto o convite (ou outro destino), se houver.
+  String get _cadastro => widget.destino == null
+      ? Rotas.cadastro
+      : Uri(
+          path: Rotas.cadastro,
+          queryParameters: {'de': widget.destino},
+        ).toString();
 
   @override
   void dispose() {
@@ -141,8 +152,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       TextButton(
                         onPressed: _carregando
                             ? null
-                            : () => context.go(Rotas.cadastro),
-                        child: const Text('Criar conta da minha empresa'),
+                            : () => context.go(_cadastro),
+                        child: Text(
+                          Rotas.ehConvite(widget.destino)
+                              ? 'Criar minha conta'
+                              : 'Criar conta da minha empresa',
+                        ),
                       ),
                     ],
                   ),

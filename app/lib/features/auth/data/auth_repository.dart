@@ -37,12 +37,13 @@ class AuthRepository {
     required String nome,
     required String email,
     required String senha,
+    String? caminhoDeVolta,
   }) async {
     try {
       final resposta = await _supabase.auth.signUp(
         email: email.trim(),
         password: senha,
-        emailRedirectTo: _enderecoDoApp(),
+        emailRedirectTo: _enderecoDoApp(caminhoDeVolta ?? ''),
         data: {'nome': nome.trim(), 'nome_organizacao': nomeOrganizacao.trim()},
       );
       return resposta.session != null

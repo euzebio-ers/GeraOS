@@ -66,6 +66,25 @@ class EquipeRepository {
         }
       });
 
+  /// O que o link de um convite mostra. Null se ele não vale mais.
+  Future<ConviteRecebido?> verConvite(String token) async {
+    final dados = await _supabase.rpc(
+      'ver_convite',
+      params: {'p_token': token},
+    );
+    if (dados == null) return null;
+    return ConviteRecebido.deJson(dados as Map<String, dynamic>);
+  }
+
+  /// Entra na empresa do convite, com o nome informado.
+  Future<void> aceitarConvite(String token, {required String nome}) =>
+      _executar(() async {
+        await _supabase.rpc(
+          'aceitar_convite',
+          params: {'p_token': token, 'p_nome': nome.trim()},
+        );
+      });
+
   /// Executa e traduz os erros para `FalhaEquipe`.
   Future<T> _executar<T>(Future<T> Function() operacao) async {
     try {
@@ -96,3 +115,8 @@ final membrosEquipeProvider = FutureProvider.autoDispose(
 final convitesPendentesProvider = FutureProvider.autoDispose(
   (ref) => ref.watch(equipeRepositoryProvider).listarConvitesPendentes(),
 );
+
+final conviteRecebidoProvider = FutureProvider.autoDispose
+    .family<ConviteRecebido?, String>(
+      (ref, token) => ref.watch(equipeRepositoryProvider).verConvite(token),
+    );

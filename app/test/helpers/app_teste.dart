@@ -75,6 +75,17 @@ class EstadoOrganizacaoFalso extends EstadoOrganizacao {
     situacao = SituacaoOrganizacao.pronta;
     notifyListeners();
   }
+
+  int atualizacoes = 0;
+
+  /// Simula achar o membro de novo: a organização fica pronta.
+  @override
+  Future<void> atualizarMembro() async {
+    atualizacoes++;
+    if (situacao == SituacaoOrganizacao.pronta) return;
+    situacao = SituacaoOrganizacao.pronta;
+    notifyListeners();
+  }
 }
 
 /// Versão falsa do repositório de autenticação.
@@ -95,6 +106,7 @@ class AuthRepositoryFalso implements AuthRepository {
   int recuperacoesEnviadas = 0;
   String? nomeCadastrado;
   String? organizacaoCadastrada;
+  String? caminhoDeVoltaCadastrado;
   String? novaSenhaDefinida;
 
   @override
@@ -109,8 +121,10 @@ class AuthRepositoryFalso implements AuthRepository {
     required String nome,
     required String email,
     required String senha,
+    String? caminhoDeVolta,
   }) async {
     if (falha != null) throw falha!;
+    caminhoDeVoltaCadastrado = caminhoDeVolta;
     nomeCadastrado = nome;
     organizacaoCadastrada = nomeOrganizacao;
     return resultadoCadastro;
@@ -430,5 +444,22 @@ class EquipeRepositoryFalso implements EquipeRepository {
     final erro = falha;
     if (erro != null) throw erro;
     membroDesativado = membroId;
+  }
+
+  /// O que `verConvite` devolve (null: o convite não vale mais).
+  ConviteRecebido? conviteRecebido;
+
+  String? conviteAceito;
+  String? nomeAoAceitar;
+
+  @override
+  Future<ConviteRecebido?> verConvite(String token) async => conviteRecebido;
+
+  @override
+  Future<void> aceitarConvite(String token, {required String nome}) async {
+    final erro = falha;
+    if (erro != null) throw erro;
+    conviteAceito = token;
+    nomeAoAceitar = nome;
   }
 }

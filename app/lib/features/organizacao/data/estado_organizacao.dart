@@ -76,6 +76,7 @@ class EstadoOrganizacaoSupabase extends EstadoOrganizacao {
       final membro = await _repositorio.buscarMembroAtual();
       if (_descartado || membro == null) return;
       _membro = membro;
+      _situacao = SituacaoOrganizacao.pronta;
       notifyListeners();
     } on Exception catch (erro) {
       if (kDebugMode) {

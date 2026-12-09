@@ -73,3 +73,16 @@ class ConviteCriado {
   /// O link completo, por exemplo "https://geraos.vercel.app/convite/ab12…".
   String link(String origem) => '$origem${Rotas.convite(token)}';
 }
+
+/// O que a pessoa convidada vê antes de aceitar o convite.
+class ConviteRecebido {
+  const ConviteRecebido({required this.nomeEmpresa, required this.expiraEm});
+
+  factory ConviteRecebido.deJson(Map<String, dynamic> json) => ConviteRecebido(
+    nomeEmpresa: json['organizacao'] as String,
+    expiraEm: DateTime.parse(json['expira_em'] as String),
+  );
+
+  final String nomeEmpresa;
+  final DateTime expiraEm;
+}
