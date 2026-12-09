@@ -8,7 +8,6 @@ import '../../../core/formatting/moeda.dart';
 import '../../../core/layout/larguras.dart';
 import '../../../core/router/rotas.dart';
 import '../../../core/theme/cores_geraos.dart';
-import '../../../core/widgets/avatar_iniciais.dart';
 import '../../../core/widgets/lista_formulario.dart';
 import '../../ordens_servico/data/ordens_servico_repository.dart';
 import '../../ordens_servico/domain/filtro_status.dart';
@@ -18,6 +17,7 @@ import '../../ordens_servico/presentation/widgets/cartao_gravar_os.dart';
 import '../../ordens_servico/presentation/widgets/cartao_os.dart';
 import '../../organizacao/data/estado_organizacao.dart';
 import '../../organizacao/domain/membro_atual.dart';
+import 'menu_conta.dart';
 
 class InicioPage extends ConsumerWidget {
   const InicioPage({super.key});
@@ -152,7 +152,7 @@ class _Cabecalho extends StatelessWidget {
             ],
           ),
         ),
-        if (membro != null) AvatarIniciais(nome: membro.nome),
+        if (membro != null) MenuConta(membro: membro),
       ],
     );
   }
