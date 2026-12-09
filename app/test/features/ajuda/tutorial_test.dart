@@ -65,10 +65,14 @@ void main() {
     await tester.tap(find.text('Saiba mais'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text(TopicoAjuda.valorEstimado.paragrafos.first),
-      findsOneWidget,
+    expect(find.text(TopicoAjuda.criarOs.paragrafos.first), findsOneWidget);
+  });
+
+  test('O passo de criar a OS abre a ajuda de criar a OS', () {
+    final passo = passosTutorial.firstWhere(
+      (passo) => passo.titulo == 'Crie a OS em segundos',
     );
+    expect(passo.saibaMais, TopicoAjuda.criarOs);
   });
 
   testWidgets('Dá para rever o tutorial em Ajustes', (tester) async {

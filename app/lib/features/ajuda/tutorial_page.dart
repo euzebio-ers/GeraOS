@@ -31,7 +31,7 @@ const passosTutorial = <PassoTutorial>[
     texto:
         'Toque em "Criar OS", busque o cliente ou cadastre na hora, e '
         'informe o aparelho e o defeito. O número da OS é gerado sozinho.',
-    saibaMais: TopicoAjuda.valorEstimado,
+    saibaMais: TopicoAjuda.criarOs,
   ),
   (
     icone: Icons.timeline_rounded,
