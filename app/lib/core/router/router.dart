@@ -20,6 +20,7 @@ import '../../features/ordens_servico/presentation/lista_os_page.dart';
 import '../../features/ordens_servico/presentation/nova_os_page.dart';
 import '../../features/ordens_servico/presentation/pdf_os_page.dart';
 import '../../features/organizacao/data/estado_organizacao.dart';
+import '../../features/organizacao/presentation/acesso_removido_page.dart';
 import '../../features/organizacao/presentation/configurar_organizacao_page.dart';
 import '../../features/organizacao/presentation/convite_page.dart';
 import '../../features/organizacao/presentation/dados_empresa_page.dart';
@@ -81,6 +82,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         SituacaoOrganizacao.erro => Rotas.preparando,
         SituacaoOrganizacao.semOrganizacao =>
           convite ?? Rotas.configurarOrganizacao,
+        SituacaoOrganizacao.acessoRemovido => convite ?? Rotas.acessoRemovido,
         SituacaoOrganizacao.pronta => null,
       };
       if (destino != null) {
@@ -129,6 +131,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rotas.configurarOrganizacao,
         builder: (context, state) => const ConfigurarOrganizacaoPage(),
+      ),
+      GoRoute(
+        path: Rotas.acessoRemovido,
+        builder: (context, state) => const AcessoRemovidoPage(),
       ),
 
       // Abas

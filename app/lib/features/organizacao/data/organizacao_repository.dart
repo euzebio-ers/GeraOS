@@ -56,6 +56,13 @@ class OrganizacaoRepository {
     );
   }
 
+  /// Nome da empresa que desativou a pessoa logada, ou `null` se ela não
+  /// foi desativada (ou se já está em outra empresa).
+  Future<String?> empresaQueRemoveuAcesso() async {
+    final nome = await _supabase.rpc('empresa_que_removeu_acesso');
+    return nome as String?;
+  }
+
   /// Os dados da empresa, para a tela de Ajustes e para o PDF da OS.
   Future<DadosEmpresa> buscarDadosEmpresa(String organizacaoId) async {
     final linha = await _supabase

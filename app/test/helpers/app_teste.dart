@@ -66,6 +66,9 @@ class EstadoOrganizacaoFalso extends EstadoOrganizacao {
   @override
   MembroAtual? membro;
 
+  @override
+  String? empresaRemovida;
+
   int recarregamentos = 0;
 
   /// Simula uma recarga bem-sucedida: a organização fica pronta.
@@ -186,6 +189,12 @@ class OrganizacaoRepositoryFalso implements OrganizacaoRepository {
   }) async {
     organizacaoCriada = nomeOrganizacao;
   }
+
+  /// O que `empresaQueRemoveuAcesso` devolve.
+  String? empresaQueRemoveu;
+
+  @override
+  Future<String?> empresaQueRemoveuAcesso() async => empresaQueRemoveu;
 }
 
 /// Versão falsa do repositório de clientes, com uma lista fixa.
