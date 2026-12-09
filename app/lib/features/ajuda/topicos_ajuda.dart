@@ -1,6 +1,14 @@
 /// Assuntos da ajuda do app (o botão "i"). Os textos ficam todos aqui,
 /// num lugar só, para serem revisados juntos e reaproveitados pelo tutorial.
 enum TopicoAjuda {
+  criarOs('Criar uma OS', [
+    'Informe o cliente (busque pelo nome ou cadastre na hora), o aparelho e '
+        'o defeito relatado. No computador, a tecla N abre a tela de criar OS.',
+    'Os acessórios deixados e o valor estimado são opcionais. O valor '
+        'estimado entra no orçamento como "Orçamento inicial".',
+    'O número da OS é gerado sozinho, em sequência, e a OS nasce como '
+        'Pendente.',
+  ]),
   statusOs('Etapas da OS', [
     'Toda OS passa pelas etapas Pendente, Em andamento, Pronta para retirar '
         'e Concluída. Use "Mudar status" para avançar: o app mostra só os '
