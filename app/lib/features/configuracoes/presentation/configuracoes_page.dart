@@ -45,6 +45,19 @@ class ConfiguracoesPage extends ConsumerWidget {
                 onTap: () => context.push(Rotas.dadosEmpresa),
               ),
             ),
+            if (membro.ehAdmin) ...[
+              const SizedBox(height: 12),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  leading: const Icon(Icons.groups_outlined),
+                  title: const Text('Equipe'),
+                  subtitle: const Text('Convidar e gerenciar técnicos'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(Rotas.equipe),
+                ),
+              ),
+            ],
             const SizedBox(height: 32),
           ],
           Text('Ajuda', style: tema.textTheme.titleMedium),

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Configuração recebida na hora de rodar o app via
 /// `--dart-define-from-file=env/<ambiente>.json`.
 abstract final class Ambiente {
@@ -13,6 +15,13 @@ abstract final class Ambiente {
   /// Endereço que abre o app no celular quando um link de e-mail é tocado.
   static const deepLinkAutenticacao =
       'io.github.euzebioers.geraos://login-callback';
+
+  /// Site publicado. Usado nos links de convite criados fora do navegador.
+  static const enderecoSite = 'https://geraos.vercel.app';
+
+  /// Início dos links que o app cria: no navegador, o próprio site aberto
+  /// (localhost no desenvolvimento); no celular, o site publicado.
+  static String get origemDosLinks => kIsWeb ? Uri.base.origin : enderecoSite;
 
   static bool get ehProducao => nome == 'producao';
 

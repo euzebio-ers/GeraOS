@@ -24,6 +24,7 @@ abstract final class Rotas {
       Uri(path: ordensServico, queryParameters: {'os': id}).toString();
   static const novoCliente = '/clientes/novo';
   static const dadosEmpresa = '/mais/empresa';
+  static const equipe = '/mais/equipe';
   static String cliente(String id) => '/clientes/$id';
   static String editarCliente(String id) => '/clientes/$id/editar';
   static String clienteNaLista(String id) =>
@@ -32,6 +33,7 @@ abstract final class Rotas {
   // Por cima das abas
   static const gravarOs = '/gravar';
   static const tutorial = '/tutorial';
+  static String convite(String token) => '/convite/$token';
 
   /// Para onde a pessoa vai depois de entrar no app.
   static const paginaInicial = inicio;

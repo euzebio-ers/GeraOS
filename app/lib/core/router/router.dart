@@ -22,6 +22,7 @@ import '../../features/ordens_servico/presentation/pdf_os_page.dart';
 import '../../features/organizacao/data/estado_organizacao.dart';
 import '../../features/organizacao/presentation/configurar_organizacao_page.dart';
 import '../../features/organizacao/presentation/dados_empresa_page.dart';
+import '../../features/organizacao/presentation/equipe_page.dart';
 import '../../features/organizacao/presentation/preparando_page.dart';
 import '../widgets/casca_app.dart';
 import 'destino.dart';
@@ -202,6 +203,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'empresa',
                     parentNavigatorKey: chaveRaiz,
                     builder: (context, state) => const DadosEmpresaPage(),
+                  ),
+                  GoRoute(
+                    path: 'equipe',
+                    parentNavigatorKey: chaveRaiz,
+                    builder: (context, state) => const EquipePage(),
                   ),
                 ],
               ),
