@@ -35,6 +35,10 @@ abstract final class Rotas {
   static const tutorial = '/tutorial';
   static String convite(String token) => '/convite/$token';
 
+  /// Diz se o endereço é o de um convite, como "/convite/ab12…".
+  static bool ehConvite(String? caminho) =>
+      caminho != null && RegExp(r'^/convite/[A-Za-z0-9]+$').hasMatch(caminho);
+
   /// Para onde a pessoa vai depois de entrar no app.
   static const paginaInicial = inicio;
 

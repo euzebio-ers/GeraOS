@@ -21,6 +21,7 @@ import '../../features/ordens_servico/presentation/nova_os_page.dart';
 import '../../features/ordens_servico/presentation/pdf_os_page.dart';
 import '../../features/organizacao/data/estado_organizacao.dart';
 import '../../features/organizacao/presentation/configurar_organizacao_page.dart';
+import '../../features/organizacao/presentation/convite_page.dart';
 import '../../features/organizacao/presentation/dados_empresa_page.dart';
 import '../../features/organizacao/presentation/equipe_page.dart';
 import '../../features/organizacao/presentation/preparando_page.dart';
@@ -56,8 +57,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           ? rota
           : Uri(path: rota, queryParameters: {'de': pedido}).toString();
 
-      // 1. Sem login: só as telas públicas.
-      if (!auth.logado) return telaPublica ? null : irPara(Rotas.login);
+      // A tela de um convite abre com ou sem login.
+      final telaConvite = Rotas.ehConvite(local);
+
+      // 1. Sem login: só as telas públicas e a do convite.
+      if (!auth.logado) {
+        return telaPublica || telaConvite ? null : irPara(Rotas.login);
+      }
 
       // 2. Veio pelo link de nova senha: primeiro troca a senha.
       if (auth.recuperandoSenha) {
@@ -65,14 +71,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (local == Rotas.novaSenha) return null;
 
-      // 3. Logado, mas a empresa ainda não está pronta.
+      // 3. Logado, mas a empresa ainda não está pronta. Quem veio por um
+      //    convite vai para ele, e não para a tela de criar empresa.
+      final convite = telaConvite
+          ? local
+          : (Rotas.ehConvite(pedido) ? pedido : null);
       final destino = switch (organizacao.situacao) {
         SituacaoOrganizacao.carregando ||
         SituacaoOrganizacao.erro => Rotas.preparando,
-        SituacaoOrganizacao.semOrganizacao => Rotas.configurarOrganizacao,
+        SituacaoOrganizacao.semOrganizacao =>
+          convite ?? Rotas.configurarOrganizacao,
         SituacaoOrganizacao.pronta => null,
       };
-      if (destino != null) return local == destino ? null : irPara(destino);
+      if (destino != null) {
+        if (local == destino) return null;
+        return destino == convite ? destino : irPara(destino);
+      }
 
       // 4. Primeiro acesso: o tutorial aparece uma vez, antes da Início.
       if (local == Rotas.paginaInicial && !ref.read(tutorialVistoProvider)) {
@@ -92,11 +106,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Entrada
       GoRoute(
         path: Rotas.login,
-        builder: (context, state) => const LoginPage(),
+        builder: (context, state) =>
+            LoginPage(destino: state.uri.queryParameters['de']),
       ),
       GoRoute(
         path: Rotas.cadastro,
-        builder: (context, state) => const CadastroPage(),
+        builder: (context, state) =>
+            CadastroPage(destino: state.uri.queryParameters['de']),
       ),
       GoRoute(
         path: Rotas.recuperarSenha,
@@ -224,6 +240,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rotas.tutorial,
         builder: (context, state) => const TutorialPage(),
+      ),
+      GoRoute(
+        path: '/convite/:token',
+        builder: (context, state) =>
+            ConvitePage(token: state.pathParameters['token']!),
       ),
     ],
   );
