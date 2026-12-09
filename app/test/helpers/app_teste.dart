@@ -17,9 +17,11 @@ import 'package:geraos/features/ordens_servico/domain/nova_os.dart';
 import 'package:geraos/features/ordens_servico/domain/os_detalhe.dart';
 import 'package:geraos/features/ordens_servico/domain/os_resumo.dart';
 import 'package:geraos/features/ordens_servico/domain/status_os.dart';
+import 'package:geraos/features/organizacao/data/equipe_repository.dart';
 import 'package:geraos/features/organizacao/data/estado_organizacao.dart';
 import 'package:geraos/features/organizacao/data/organizacao_repository.dart';
 import 'package:geraos/features/organizacao/domain/dados_empresa.dart';
+import 'package:geraos/features/organizacao/domain/equipe.dart';
 import 'package:geraos/features/organizacao/domain/membro_atual.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -337,6 +339,7 @@ Future<SharedPreferences> montarApp(
   OrganizacaoRepository? organizacaoRepository,
   ClientesRepository? clientesRepository,
   OrdensServicoRepository? ordensServicoRepository,
+  EquipeRepository? equipeRepository,
   bool esperarAnimacoes = true,
   bool tutorialVisto = true,
 }) async {
@@ -363,6 +366,9 @@ Future<SharedPreferences> montarApp(
         ordensServicoRepositoryProvider.overrideWithValue(
           ordensServicoRepository ?? OrdensServicoRepositoryFalso(),
         ),
+        equipeRepositoryProvider.overrideWithValue(
+          equipeRepository ?? EquipeRepositoryFalso(),
+        ),
       ],
       child: const GeraOsApp(),
     ),
@@ -374,4 +380,55 @@ Future<SharedPreferences> montarApp(
     await tester.pump(const Duration(milliseconds: 100));
   }
   return preferencias;
+}
+
+/// Versão falsa do repositório da equipe. As ações ficam registradas
+/// para o teste conferir.
+class EquipeRepositoryFalso implements EquipeRepository {
+  EquipeRepositoryFalso({
+    List<MembroEquipe>? membros,
+    List<ConvitePendente>? convites,
+  }) : membros = membros ?? [],
+       convites = convites ?? [];
+
+  final List<MembroEquipe> membros;
+  final List<ConvitePendente> convites;
+
+  /// Se definida, criar convite e desativar membro lançam esta falha.
+  FalhaEquipe? falha;
+
+  int convitesCriados = 0;
+  String? conviteCancelado;
+  String? membroDesativado;
+
+  @override
+  Future<List<MembroEquipe>> listarMembros() async => membros;
+
+  @override
+  Future<List<ConvitePendente>> listarConvitesPendentes() async => convites;
+
+  @override
+  Future<ConviteCriado> criarConvite() async {
+    final erro = falha;
+    if (erro != null) throw erro;
+    convitesCriados++;
+    return ConviteCriado(
+      id: 'convite-$convitesCriados',
+      token: 'codigo$convitesCriados',
+      expiraEm: DateTime(2026, 12, 6, 14, 30),
+    );
+  }
+
+  @override
+  Future<void> cancelarConvite(String conviteId) async {
+    conviteCancelado = conviteId;
+    convites.removeWhere((convite) => convite.id == conviteId);
+  }
+
+  @override
+  Future<void> definirAtivo(String membroId, {required bool ativo}) async {
+    final erro = falha;
+    if (erro != null) throw erro;
+    membroDesativado = membroId;
+  }
 }
