@@ -11,6 +11,7 @@ import '../../../core/formatting/telefone.dart';
 import '../../organizacao/domain/dados_empresa.dart';
 import '../domain/formatos_os.dart';
 import '../domain/os_detalhe.dart';
+import '../domain/status_os.dart';
 
 /// As fontes do GeraOS, as mesmas do app, embutidas no PDF.
 class _Fontes {
@@ -69,6 +70,9 @@ Future<Uint8List> gerarPdfOs({
       pageTheme: pw.PageTheme(
         pageFormat: formato,
         margin: const pw.EdgeInsets.fromLTRB(36, 36, 36, 28),
+        buildBackground: os.status == StatusOs.cancelada
+            ? (contexto) => _marcaDagua(fontes)
+            : null,
         theme: pw.ThemeData.withFont(
           base: fontes.regular,
           bold: fontes.negrito,
@@ -163,6 +167,27 @@ Future<Uint8List> gerarPdfOs({
 
   return documento.save();
 }
+
+/// Faixa diagonal "CANCELADA" atrás do conteúdo, em todas as páginas.
+pw.Widget _marcaDagua(_Fontes fontes) => pw.FullPage(
+  ignoreMargins: true,
+  child: pw.Center(
+    child: pw.Opacity(
+      opacity: 0.12,
+      child: pw.Transform.rotate(
+        angle: 0.6,
+        child: pw.Text(
+          'CANCELADA',
+          style: pw.TextStyle(
+            font: fontes.extraNegrito,
+            fontSize: 84,
+            color: PdfColors.red800,
+          ),
+        ),
+      ),
+    ),
+  ),
+);
 
 pw.Widget _cabecalho(OsDetalhe os, DadosEmpresa empresa, _Fontes fontes) {
   final contatos = [
