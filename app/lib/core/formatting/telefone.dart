@@ -47,23 +47,66 @@ String _mascarar(String digitos) {
   return '($ddd) ${numero.substring(0, corte)}-${numero.substring(corte)}';
 }
 
-/// Formata o telefone enquanto a pessoa digita.
+/// Formata o telefone enquanto a pessoa digita, mantendo o cursor no lugar
+/// certo: dá para corrigir um número no meio sem o texto pular para o fim.
 class MascaraTelefone extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue anterior,
     TextEditingValue novo,
   ) {
+    final fim = novo.text.length;
+    final cursor = novo.selection.isValid
+        ? novo.selection.extentOffset.clamp(0, fim)
+        : fim;
+
     var digitos = apenasDigitos(novo.text);
+    var antesDoCursor = apenasDigitos(novo.text.substring(0, cursor)).length;
+
+    // Apagou só um símbolo da máscara ("(", ")", "-" ou espaço): apaga
+    // também o número antes dele. Sem isso, a máscara devolveria o símbolo
+    // e o Backspace pareceria não funcionar.
+    final apagouSimbolo =
+        novo.text.length < anterior.text.length &&
+        digitos == apenasDigitos(anterior.text);
+    if (apagouSimbolo && antesDoCursor > 0) {
+      digitos =
+          digitos.substring(0, antesDoCursor - 1) +
+          digitos.substring(antesDoCursor);
+      antesDoCursor--;
+    }
+
     if (digitos.length > 11 && digitos.startsWith('55')) {
       digitos = digitos.substring(2);
+      antesDoCursor = antesDoCursor > 2 ? antesDoCursor - 2 : 0;
     }
     if (digitos.length > 11) digitos = digitos.substring(0, 11);
+    if (antesDoCursor > digitos.length) antesDoCursor = digitos.length;
 
     final texto = _mascarar(digitos);
     return TextEditingValue(
       text: texto,
-      selection: TextSelection.collapsed(offset: texto.length),
+      selection: TextSelection.collapsed(
+        offset: _posicaoDepoisDoDigito(texto, antesDoCursor),
+      ),
     );
   }
+}
+
+/// Onde o cursor fica depois do n-ésimo dígito do texto mascarado. Se
+/// logo depois vierem símbolos da máscara e mais números, o cursor pula
+/// os símbolos e fica colado no próximo número.
+int _posicaoDepoisDoDigito(String texto, int n) {
+  final numero = RegExp(r'\d');
+  var posicao = 0;
+  var contados = 0;
+  while (contados < n && posicao < texto.length) {
+    if (numero.hasMatch(texto[posicao])) contados++;
+    posicao++;
+  }
+  var proximo = posicao;
+  while (proximo < texto.length && !numero.hasMatch(texto[proximo])) {
+    proximo++;
+  }
+  return proximo < texto.length ? proximo : posicao;
 }

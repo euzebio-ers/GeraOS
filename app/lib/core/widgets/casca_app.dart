@@ -220,13 +220,23 @@ class _TopoDoMenu extends StatelessWidget {
             : CrossAxisAlignment.center,
         children: [
           if (expandido) ...[
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Text(
-                'GeraOS',
-                style: tema.textTheme.titleLarge?.copyWith(
-                  color: tema.colorScheme.primary,
-                  fontWeight: FontWeight.w800,
+            Tooltip(
+              message: 'Ir para o início',
+              child: InkWell(
+                onTap: () => context.go(Rotas.paginaInicial),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    'GeraOS',
+                    style: tema.textTheme.titleLarge?.copyWith(
+                      color: tema.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
               ),
             ),

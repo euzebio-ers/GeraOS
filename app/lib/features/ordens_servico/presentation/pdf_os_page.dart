@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 import '../../organizacao/data/estado_organizacao.dart';
 import '../data/ordens_servico_repository.dart';
 import '../domain/formatos_os.dart';
+import '../pdf/compartilhar_pdf.dart';
 import '../pdf/gerar_pdf_os.dart';
 
 /// Pré-visualização do PDF da OS, com os botões de imprimir e compartilhar.
@@ -35,11 +36,20 @@ class PdfOsPage extends ConsumerWidget {
     } else if (detalhe == null || dados == null) {
       corpo = const Center(child: CircularProgressIndicator());
     } else {
+      final nomeArquivo = 'OS-${detalhe.numero.toString().padLeft(4, '0')}.pdf';
       corpo = PdfPreview(
         build: (formato) =>
             gerarPdfOs(os: detalhe, empresa: dados, formato: formato),
-        pdfFileName: 'OS-${detalhe.numero.toString().padLeft(4, '0')}.pdf',
+        pdfFileName: nomeArquivo,
         initialPageFormat: PdfPageFormat.a4,
+        allowSharing: false,
+        actions: [
+          PdfPreviewAction(
+            icon: const Icon(Icons.share_outlined),
+            onPressed: (context, gerar, formato) async =>
+                compartilharPdf(await gerar(formato), nomeArquivo: nomeArquivo),
+          ),
+        ],
         canChangePageFormat: false,
         canChangeOrientation: false,
         canDebug: false,
