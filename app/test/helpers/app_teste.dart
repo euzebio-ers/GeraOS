@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geraos/app.dart';
+import 'package:geraos/core/formatting/busca.dart';
 import 'package:geraos/core/preferences/preferencias.dart';
 import 'package:geraos/features/auth/data/auth_repository.dart';
 import 'package:geraos/features/auth/data/estado_autenticacao.dart';
@@ -17,6 +18,7 @@ import 'package:geraos/features/ordens_servico/domain/nova_os.dart';
 import 'package:geraos/features/ordens_servico/domain/os_detalhe.dart';
 import 'package:geraos/features/ordens_servico/domain/os_resumo.dart';
 import 'package:geraos/features/ordens_servico/domain/status_os.dart';
+import 'package:geraos/features/ordens_servico/domain/sugestoes_equipamento.dart';
 import 'package:geraos/features/organizacao/data/equipe_repository.dart';
 import 'package:geraos/features/organizacao/data/estado_organizacao.dart';
 import 'package:geraos/features/organizacao/data/organizacao_repository.dart';
@@ -208,9 +210,9 @@ class ClientesRepositoryFalso implements ClientesRepository {
 
   @override
   Future<List<ClienteResumo>> listar({String busca = ''}) async {
-    final termo = busca.toLowerCase();
+    final termo = paraBusca(busca);
     return clientes
-        .where((cliente) => cliente.nome.toLowerCase().contains(termo))
+        .where((cliente) => paraBusca(cliente.nome).contains(termo))
         .toList();
   }
 
@@ -238,12 +240,16 @@ class OrdensServicoRepositoryFalso implements OrdensServicoRepository {
   OrdensServicoRepositoryFalso({
     this.ordens = const [],
     this.detalhes = const {},
+    this.sugestoes = const [],
   });
 
   final List<OsResumo> ordens;
 
   /// O detalhe de cada OS, pelo id.
   final Map<String, OsDetalhe> detalhes;
+
+  /// O que `sugestoesEquipamentos` devolve.
+  final List<SugestaoEquipamento> sugestoes;
 
   NovaOs? criada;
   StatusOs? statusAlterado;
@@ -272,13 +278,13 @@ class OrdensServicoRepositoryFalso implements OrdensServicoRepository {
     int? limite,
     String? clienteId,
   }) async {
-    final termo = busca.toLowerCase();
+    final termo = paraBusca(busca);
     final filtradas = ordens.where((os) {
       final noFiltro =
           filtro == FiltroStatus.todas || filtro.status.contains(os.status);
       final naBusca =
-          os.clienteNome.toLowerCase().contains(termo) ||
-          os.equipamento.toLowerCase().contains(termo);
+          paraBusca(os.clienteNome).contains(termo) ||
+          paraBusca(os.equipamento).contains(termo);
       return noFiltro &&
           naBusca &&
           (clienteId == null || os.clienteId == clienteId);
@@ -287,6 +293,9 @@ class OrdensServicoRepositoryFalso implements OrdensServicoRepository {
     final tamanho = limite ?? OrdensServicoRepository.tamanhoPagina;
     return filtradas.skip(pagina * tamanho).take(tamanho).toList();
   }
+
+  @override
+  Future<List<SugestaoEquipamento>> sugestoesEquipamentos() async => sugestoes;
 
   @override
   Future<Map<StatusOs, int>> contarPorStatus() async {
