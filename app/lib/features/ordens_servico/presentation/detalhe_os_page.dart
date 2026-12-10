@@ -745,6 +745,21 @@ class _CartaoOrcamento extends StatelessWidget {
   }
 }
 
+/// Uma linha da linha do tempo da OS.
+class _Evento {
+  const _Evento({
+    required this.titulo,
+    required this.quando,
+    this.quem,
+    this.observacao,
+  });
+
+  final String titulo;
+  final DateTime quando;
+  final String? quem;
+  final String? observacao;
+}
+
 class _Historico extends StatelessWidget {
   const _Historico({required this.os});
 
@@ -759,6 +774,35 @@ class _Historico extends StatelessWidget {
         '${registro.statusNovo.rotuloDetalhado}';
   }
 
+  /// As mudanças de status e, quando houver, a troca do orçamento inicial,
+  /// da mais nova para a mais antiga.
+  List<_Evento> _eventos() {
+    final eventos = [
+      for (final registro in os.historico)
+        _Evento(
+          titulo: _titulo(registro),
+          quando: registro.alteradoEm,
+          quem: registro.alteradoPorNome,
+          observacao: registro.observacao,
+        ),
+    ];
+
+    final valor = os.estimativaInicial;
+    final quando = os.estimativaSubstituidaEm;
+    if (valor != null && quando != null) {
+      final troca = _Evento(
+        titulo: 'Orçamento inicial substituído',
+        quando: quando,
+        observacao:
+            'Estimativa de ${formatarMoeda(valor)} trocada pelos itens da OS.',
+      );
+      // O histórico já vem do mais novo para o mais antigo.
+      final indice = eventos.indexWhere((e) => !e.quando.isAfter(quando));
+      eventos.insert(indice == -1 ? eventos.length : indice, troca);
+    }
+    return eventos;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
@@ -771,7 +815,7 @@ class _Historico extends StatelessWidget {
       children: [
         Text('Histórico', style: tema.textTheme.titleMedium),
         const SizedBox(height: 8),
-        for (final registro in os.historico)
+        for (final evento in _eventos())
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
@@ -791,19 +835,18 @@ class _Historico extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_titulo(registro), style: tema.textTheme.titleSmall),
+                      Text(evento.titulo, style: tema.textTheme.titleSmall),
                       Text(
                         [
-                          if (registro.alteradoPorNome != null)
-                            registro.alteradoPorNome!,
-                          dataHoraCurta(registro.alteradoEm),
+                          if (evento.quem != null) evento.quem!,
+                          dataHoraCurta(evento.quando),
                         ].join(' · '),
                         style: secundario,
                       ),
-                      if (registro.observacao != null)
+                      if (evento.observacao != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Text(registro.observacao!),
+                          child: Text(evento.observacao!),
                         ),
                     ],
                   ),
