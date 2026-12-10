@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/formatting/busca.dart';
 import '../../../core/formatting/telefone.dart';
 import '../../../core/supabase/supabase_provider.dart';
 import '../domain/cliente.dart';
@@ -29,7 +30,7 @@ class ClientesRepository {
       final ehTelefone = digitos.length >= 3 && !_letras.hasMatch(termo);
       consulta = ehTelefone
           ? consulta.ilike('telefone', '%$digitos%')
-          : consulta.ilike('nome', '%$termo%');
+          : consulta.ilike('nome_busca', '%${paraBusca(termo)}%');
     }
 
     final linhas = await consulta.order('nome', ascending: true).limit(limite);

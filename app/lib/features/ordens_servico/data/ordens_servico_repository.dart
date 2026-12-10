@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/formatting/busca.dart';
 import '../../../core/supabase/supabase_provider.dart';
 import '../domain/dados_item.dart';
 import '../domain/falha_os.dart';
@@ -10,6 +11,7 @@ import '../domain/nova_os.dart';
 import '../domain/os_detalhe.dart';
 import '../domain/os_resumo.dart';
 import '../domain/status_os.dart';
+import '../domain/sugestoes_equipamento.dart';
 
 /// Resultado da criação de uma OS.
 typedef OsCriada = ({String id, int numero});
@@ -73,11 +75,9 @@ class OrdensServicoRepository {
       if (numero != null) {
         consulta = consulta.eq('numero', int.parse(numero.group(1)!));
       } else {
-        final seguro = termo.replaceAll(_caracteresDoFiltro, ' ').trim();
+        final seguro = paraBusca(termo.replaceAll(_caracteresDoFiltro, ' '));
         if (seguro.isNotEmpty) {
-          consulta = consulta.or(
-            'cliente_nome.ilike.*$seguro*,equipamento.ilike.*$seguro*',
-          );
+          consulta = consulta.ilike('busca', '%$seguro%');
         }
       }
     }
@@ -89,6 +89,16 @@ class OrdensServicoRepository {
         .order('numero', ascending: false)
         .range(inicio, inicio + tamanho - 1);
     return linhas.map(OsResumo.deJson).toList();
+  }
+
+  /// Aparelhos já atendidos pela empresa, do mais usado para o menos usado.
+  Future<List<SugestaoEquipamento>> sugestoesEquipamentos() async {
+    final linhas =
+        await _supabase.rpc('sugestoes_equipamentos') as List<dynamic>;
+    return [
+      for (final linha in linhas.cast<Map<String, dynamic>>())
+        SugestaoEquipamento.deJson(linha),
+    ];
   }
 
   /// Quantidade de OS em cada status.
@@ -236,6 +246,13 @@ final faturamentoProvider = FutureProvider.autoDispose<Faturamento>((ref) {
   ref.watch(atualizacaoOsProvider);
   return ref.watch(ordensServicoRepositoryProvider).faturamentoDoMes();
 });
+
+/// Aparelhos já atendidos pela empresa, para o autocompletar da Nova OS.
+final sugestoesEquipamentosProvider =
+    FutureProvider.autoDispose<List<SugestaoEquipamento>>((ref) {
+      ref.watch(atualizacaoOsProvider);
+      return ref.watch(ordensServicoRepositoryProvider).sugestoesEquipamentos();
+    });
 
 /// O histórico de OS de um cliente, para a ficha dele.
 final osDoClienteProvider = FutureProvider.autoDispose
