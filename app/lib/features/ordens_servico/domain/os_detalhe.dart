@@ -107,6 +107,8 @@ class OsDetalhe {
     this.desconto = 0,
     this.descontoPercentual,
     this.temGarantia = true,
+    this.estimativaInicial,
+    this.estimativaSubstituidaEm,
     this.valorTotal = 0,
     this.previsaoEntrega,
     this.origem = 'manual',
@@ -127,6 +129,10 @@ class OsDetalhe {
     desconto: (json['desconto'] as num?)?.toDouble() ?? 0,
     descontoPercentual: (json['desconto_percentual'] as num?)?.toDouble(),
     temGarantia: json['tem_garantia'] as bool? ?? true,
+    estimativaInicial: (json['estimativa_inicial'] as num?)?.toDouble(),
+    estimativaSubstituidaEm: json['estimativa_substituida_em'] == null
+        ? null
+        : DateTime.parse(json['estimativa_substituida_em'] as String),
     valorTotal: (json['valor_total'] as num?)?.toDouble() ?? 0,
     previsaoEntrega: json['previsao_entrega'] == null
         ? null
@@ -162,6 +168,14 @@ class OsDetalhe {
 
   /// Se a OS tem garantia: com garantia, os termos saem no PDF.
   final bool temGarantia;
+
+  /// Valor do "Orçamento inicial" que saiu da OS quando entrou o primeiro
+  /// item de verdade, ou `null` se isso não aconteceu.
+  final double? estimativaInicial;
+
+  /// Quando a estimativa foi substituída pelos itens.
+  final DateTime? estimativaSubstituidaEm;
+
   final double valorTotal;
   final DateTime? previsaoEntrega;
 
