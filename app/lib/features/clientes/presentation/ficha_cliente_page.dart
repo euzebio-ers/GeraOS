@@ -15,9 +15,17 @@ import '../domain/cliente.dart';
 
 /// A ficha do cliente: contato, dados e o histórico de OS.
 class FichaClientePage extends ConsumerWidget {
-  const FichaClientePage({super.key, required this.clienteId});
+  const FichaClientePage({
+    super.key,
+    required this.clienteId,
+    this.ladoALado = false,
+  });
 
   final String clienteId;
+
+  /// A ficha está ao lado da lista de clientes (computador): as OS abrem
+  /// ao lado da lista de OS, e não em tela cheia.
+  final bool ladoALado;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,16 +42,25 @@ class FichaClientePage extends ConsumerWidget {
               child: Text('Não foi possível carregar o cliente.'),
             ),
           ),
-          data: (cliente) => _Ficha(clienteId: clienteId, cliente: cliente),
+          data: (cliente) => _Ficha(
+            clienteId: clienteId,
+            cliente: cliente,
+            ladoALado: ladoALado,
+          ),
         );
   }
 }
 
 class _Ficha extends ConsumerWidget {
-  const _Ficha({required this.clienteId, required this.cliente});
+  const _Ficha({
+    required this.clienteId,
+    required this.cliente,
+    required this.ladoALado,
+  });
 
   final String clienteId;
   final Cliente cliente;
+  final bool ladoALado;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -138,7 +155,9 @@ class _Ficha extends ConsumerWidget {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: CartaoOs(
                                 os: os,
-                                aoTocar: () => context.push(Rotas.os(os.id)),
+                                aoTocar: () => ladoALado
+                                    ? context.go(Rotas.osNaLista(os.id))
+                                    : context.push(Rotas.os(os.id)),
                               ),
                             ),
                         ],
