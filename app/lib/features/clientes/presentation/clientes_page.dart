@@ -75,6 +75,7 @@ class _ClientesPageState extends ConsumerState<ClientesPage> {
                   : FichaClientePage(
                       key: ValueKey(selecionado),
                       clienteId: selecionado,
+                      ladoALado: true,
                     ),
             ),
           ],
