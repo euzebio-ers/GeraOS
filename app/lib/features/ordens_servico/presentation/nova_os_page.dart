@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../ajuda/botao_ajuda.dart';
 import '../../ajuda/topicos_ajuda.dart';
+import '../../../core/formatting/busca.dart';
 import '../../../core/formatting/moeda.dart';
 import '../../../core/formatting/telefone.dart';
 import '../../../core/router/rotas.dart';
 import '../../../core/theme/cores_geraos.dart';
 import '../../../core/validation/validadores.dart';
+import '../../../core/widgets/campo_autocompletar.dart';
 import '../../../core/widgets/lista_formulario.dart';
 import '../../../core/widgets/avatar_iniciais.dart';
 import '../../clientes/data/clientes_repository.dart';
@@ -16,6 +18,7 @@ import '../../clientes/domain/cliente_resumo.dart';
 import '../data/ordens_servico_repository.dart';
 import '../domain/formatos_os.dart';
 import '../domain/nova_os.dart';
+import '../domain/sugestoes_equipamento.dart';
 
 class NovaOsPage extends ConsumerStatefulWidget {
   const NovaOsPage({super.key});
@@ -28,6 +31,7 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
   final _formKey = GlobalKey<FormState>();
   final _nome = TextEditingController();
   final _focoNome = FocusNode();
+  final _focoEquipamento = FocusNode();
   final _telefone = TextEditingController();
   final _email = TextEditingController();
   final _equipamento = TextEditingController();
@@ -44,6 +48,7 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
   void dispose() {
     _nome.dispose();
     _focoNome.dispose();
+    _focoEquipamento.dispose();
     _telefone.dispose();
     _email.dispose();
     _equipamento.dispose();
@@ -54,17 +59,29 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
   }
 
   /// Sugestões de clientes já cadastrados enquanto o nome é digitado.
-  Future<Iterable<ClienteResumo>> _sugerir(TextEditingValue valor) async {
-    final termo = valor.text.trim();
-    if (termo.length < 2) return const [];
+  Future<Iterable<ClienteResumo>> _sugerirClientes(String texto) async {
+    final termo = texto.trim();
+    if (termo.isEmpty) return const [];
     try {
       final clientes = await ref
           .read(clientesRepositoryProvider)
           .listar(busca: termo);
-      return clientes.take(5);
+      return ordenarPorRelevancia(
+        clientes,
+        termo,
+        (cliente) => cliente.nome,
+      ).take(8);
     } on Exception {
       return const [];
     }
+  }
+
+  /// Sugestões de aparelhos: os da empresa primeiro, depois os da lista geral.
+  List<SugestaoEquipamento> _sugerirEquipamentos(String texto) {
+    final daEmpresa =
+        ref.read(sugestoesEquipamentosProvider).value ??
+        const <SugestaoEquipamento>[];
+    return sugerirEquipamentos(texto, daEmpresa);
   }
 
   void _trocarCliente() {
@@ -139,6 +156,8 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final cliente = _cliente;
+    // Só para carregar (e manter) a lista de aparelhos da empresa.
+    ref.watch(sugestoesEquipamentosProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -173,32 +192,31 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
                       aoTrocar: _salvando ? null : _trocarCliente,
                     )
                   else ...[
-                    RawAutocomplete<ClienteResumo>(
-                      textEditingController: _nome,
+                    CampoAutocompletar<ClienteResumo>(
+                      controller: _nome,
                       focusNode: _focoNome,
-                      optionsBuilder: _sugerir,
-                      displayStringForOption: (cliente) => cliente.nome,
-                      onSelected: (cliente) =>
+                      opcoes: _sugerirClientes,
+                      textoDaOpcao: (cliente) => cliente.nome,
+                      aoEscolher: (cliente) =>
                           setState(() => _cliente = cliente),
-                      fieldViewBuilder:
-                          (context, controlador, foco, aoEnviar) =>
-                              TextFormField(
-                                controller: controlador,
-                                focusNode: foco,
-                                decoration: const InputDecoration(
-                                  labelText: 'Nome completo *',
-                                  hintText: 'Digite para buscar ou cadastrar',
-                                ),
-                                textCapitalization: TextCapitalization.words,
-                                textInputAction: TextInputAction.next,
-                                validator: Validadores.nomeCliente,
-                                enabled: !_salvando,
-                              ),
-                      optionsViewBuilder: (context, aoEscolher, opcoes) =>
-                          _SugestoesClientes(
-                            opcoes: opcoes,
-                            aoEscolher: aoEscolher,
-                          ),
+                      construirOpcao: (context, cliente, destacada) => ListTile(
+                        leading: AvatarIniciais(
+                          nome: cliente.nome,
+                          tamanho: 36,
+                        ),
+                        title: Text(cliente.nome),
+                        subtitle: cliente.telefone == null
+                            ? null
+                            : Text(formatarTelefone(cliente.telefone!)),
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Nome completo *',
+                        hintText: 'Digite para buscar ou cadastrar',
+                      ),
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      validator: Validadores.nomeCliente,
+                      enabled: !_salvando,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -228,8 +246,29 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
                   ],
                   const SizedBox(height: 28),
                   const _TituloSecao('Equipamento'),
-                  TextFormField(
+                  CampoAutocompletar<SugestaoEquipamento>(
                     controller: _equipamento,
+                    focusNode: _focoEquipamento,
+                    opcoes: _sugerirEquipamentos,
+                    textoDaOpcao: (sugestao) => sugestao.nome,
+                    aoEscolher: (_) {},
+                    construirOpcao: (context, sugestao, destacada) => ListTile(
+                      dense: true,
+                      leading: Icon(
+                        sugestao.daEmpresa
+                            ? Icons.history
+                            : Icons.devices_other,
+                        size: 20,
+                      ),
+                      title: Text(sugestao.nome),
+                      subtitle: sugestao.daEmpresa
+                          ? Text(
+                              sugestao.usos == 1
+                                  ? '1 OS na sua empresa'
+                                  : '${sugestao.usos} OS na sua empresa',
+                            )
+                          : null,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Aparelho, marca e modelo *',
                       hintText: 'Ex.: Notebook Dell Inspiron 15',
@@ -328,49 +367,6 @@ class _TituloSecao extends StatelessWidget {
           color: tema.colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.8,
-        ),
-      ),
-    );
-  }
-}
-
-/// Lista de sugestões que aparece abaixo do campo de nome.
-class _SugestoesClientes extends StatelessWidget {
-  const _SugestoesClientes({required this.opcoes, required this.aoEscolher});
-
-  final Iterable<ClienteResumo> opcoes;
-  final AutocompleteOnSelected<ClienteResumo> aoEscolher;
-
-  @override
-  Widget build(BuildContext context) {
-    final largura = MediaQuery.sizeOf(context).width - 40;
-
-    return Align(
-      alignment: Alignment.topLeft,
-      child: Material(
-        elevation: 4,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: 280,
-            maxWidth: largura > 600 ? 600 : largura,
-          ),
-          child: ListView(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            children: [
-              for (final cliente in opcoes)
-                ListTile(
-                  leading: AvatarIniciais(nome: cliente.nome, tamanho: 36),
-                  title: Text(cliente.nome),
-                  subtitle: cliente.telefone == null
-                      ? null
-                      : Text(formatarTelefone(cliente.telefone!)),
-                  onTap: () => aoEscolher(cliente),
-                ),
-            ],
-          ),
         ),
       ),
     );
