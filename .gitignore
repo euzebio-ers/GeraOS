@@ -13,3 +13,5 @@ app/env/*.json
 
 # Vercel
 .vercel/
+
+.vscode/
