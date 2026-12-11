@@ -89,7 +89,7 @@ void main() {
   testWidgets('O administrador vê o faturamento do mês', (tester) async {
     await abrirInicio(tester, _admin);
 
-    expect(find.text('Faturamento de novembro · só admin'), findsOneWidget);
+    expect(find.text('Faturamento de novembro'), findsOneWidget);
     expect(find.text('R\$\u00A018.420,00'), findsOneWidget);
   });
 
