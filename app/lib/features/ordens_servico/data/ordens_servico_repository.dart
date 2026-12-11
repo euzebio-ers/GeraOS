@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/formatting/busca.dart';
 import '../../../core/supabase/supabase_provider.dart';
+import '../domain/campo_laudo.dart';
 import '../domain/dados_item.dart';
 import '../domain/falha_os.dart';
 import '../domain/faturamento.dart';
@@ -154,6 +155,16 @@ class OrdensServicoRepository {
         .update({'tem_garantia': temGarantia})
         .eq('id', osId),
   );
+
+  /// Número de série, estado na chegada ou serviço realizado.
+  /// `null` apaga o campo.
+  Future<void> salvarCampoLaudo(String osId, CampoLaudo campo, String? valor) =>
+      _alterar(
+        () => _supabase
+            .from('ordens_servico')
+            .update({campo.coluna: valor})
+            .eq('id', osId),
+      );
 
   /// Desconto em reais (`valor`) ou em porcentagem (`percentual`). Com
   /// porcentagem, o banco calcula o valor em reais e o refaz sempre que os

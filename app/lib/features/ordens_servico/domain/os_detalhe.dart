@@ -104,6 +104,9 @@ class OsDetalhe {
     required this.cliente,
     this.diagnostico,
     this.acessorios,
+    this.numeroSerie,
+    this.estadoEntrada,
+    this.servicoRealizado,
     this.desconto = 0,
     this.descontoPercentual,
     this.temGarantia = true,
@@ -126,6 +129,9 @@ class OsDetalhe {
     descricaoProblema: json['descricao_problema'] as String,
     diagnostico: json['diagnostico'] as String?,
     acessorios: json['acessorios'] as String?,
+    numeroSerie: json['numero_serie'] as String?,
+    estadoEntrada: json['estado_entrada'] as String?,
+    servicoRealizado: json['servico_realizado'] as String?,
     desconto: (json['desconto'] as num?)?.toDouble() ?? 0,
     descontoPercentual: (json['desconto_percentual'] as num?)?.toDouble(),
     temGarantia: json['tem_garantia'] as bool? ?? true,
@@ -161,6 +167,16 @@ class OsDetalhe {
   final String descricaoProblema;
   final String? diagnostico;
   final String? acessorios;
+
+  /// Número de série ou IMEI.
+  final String? numeroSerie;
+
+  /// Como o aparelho chegou: riscos, trincas, o que já não funcionava.
+  final String? estadoEntrada;
+
+  /// O que foi feito no aparelho, para o laudo de entrega.
+  final String? servicoRealizado;
+
   final double desconto;
 
   /// Desconto em porcentagem, ou `null` quando o desconto é em reais.

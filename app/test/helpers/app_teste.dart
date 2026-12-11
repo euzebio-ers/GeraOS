@@ -11,6 +11,7 @@ import 'package:geraos/features/clientes/data/clientes_repository.dart';
 import 'package:geraos/features/clientes/domain/cliente.dart';
 import 'package:geraos/features/clientes/domain/cliente_resumo.dart';
 import 'package:geraos/features/ordens_servico/data/ordens_servico_repository.dart';
+import 'package:geraos/features/ordens_servico/domain/campo_laudo.dart';
 import 'package:geraos/features/ordens_servico/domain/dados_item.dart';
 import 'package:geraos/features/ordens_servico/domain/faturamento.dart';
 import 'package:geraos/features/ordens_servico/domain/filtro_status.dart';
@@ -261,6 +262,9 @@ class OrdensServicoRepositoryFalso implements OrdensServicoRepository {
   bool? garantiaSalva;
   String? itemRemovido;
 
+  /// O que `salvarCampoLaudo` recebeu, campo por campo.
+  final camposSalvos = <CampoLaudo, String?>{};
+
   /// O que `faturamentoDoMes` devolve (zero, se não for definido).
   Faturamento? faturamento;
 
@@ -336,6 +340,15 @@ class OrdensServicoRepositoryFalso implements OrdensServicoRepository {
   @override
   Future<void> salvarGarantia(String osId, bool temGarantia) async {
     garantiaSalva = temGarantia;
+  }
+
+  @override
+  Future<void> salvarCampoLaudo(
+    String osId,
+    CampoLaudo campo,
+    String? valor,
+  ) async {
+    camposSalvos[campo] = valor;
   }
 
   @override
