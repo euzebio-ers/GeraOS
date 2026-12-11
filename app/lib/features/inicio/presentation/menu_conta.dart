@@ -36,58 +36,63 @@ class MenuConta extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
 
-    return PopupMenuButton<_AcaoConta>(
-      key: const Key('menu-conta'),
-      tooltip: 'Conta',
-      position: PopupMenuPosition.under,
-      onSelected: (acao) => _escolher(context, ref, acao),
-      itemBuilder: (context) => [
-        PopupMenuItem<_AcaoConta>(
-          enabled: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                membro.nome,
-                style: tema.textTheme.titleSmall?.copyWith(
-                  color: tema.colorScheme.onSurface,
+    return Material(
+      color: Colors.transparent,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: PopupMenuButton<_AcaoConta>(
+        key: const Key('menu-conta'),
+        tooltip: 'Conta',
+        position: PopupMenuPosition.under,
+        onSelected: (acao) => _escolher(context, ref, acao),
+        itemBuilder: (context) => [
+          PopupMenuItem<_AcaoConta>(
+            enabled: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  membro.nome,
+                  style: tema.textTheme.titleSmall?.copyWith(
+                    color: tema.colorScheme.onSurface,
+                  ),
                 ),
-              ),
-              Text(
-                membro.ehAdmin ? 'Administrador' : 'Técnico',
-                style: tema.textTheme.bodySmall?.copyWith(
-                  color: tema.colorScheme.onSurfaceVariant,
+                Text(
+                  membro.ehAdmin ? 'Administrador' : 'Técnico',
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    color: tema.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const PopupMenuDivider(),
-        const PopupMenuItem<_AcaoConta>(
-          key: Key('menu-ajustes'),
-          value: _AcaoConta.ajustes,
-          child: Row(
-            children: [
-              Icon(Icons.settings_outlined),
-              SizedBox(width: 12),
-              Text('Ajustes'),
-            ],
+          const PopupMenuDivider(),
+          const PopupMenuItem<_AcaoConta>(
+            key: Key('menu-ajustes'),
+            value: _AcaoConta.ajustes,
+            child: Row(
+              children: [
+                Icon(Icons.settings_outlined),
+                SizedBox(width: 12),
+                Text('Ajustes'),
+              ],
+            ),
           ),
-        ),
-        const PopupMenuItem<_AcaoConta>(
-          key: Key('menu-sair'),
-          value: _AcaoConta.sair,
-          child: Row(
-            children: [
-              Icon(Icons.logout_rounded),
-              SizedBox(width: 12),
-              Text('Sair da conta'),
-            ],
+          const PopupMenuItem<_AcaoConta>(
+            key: Key('menu-sair'),
+            value: _AcaoConta.sair,
+            child: Row(
+              children: [
+                Icon(Icons.logout_rounded),
+                SizedBox(width: 12),
+                Text('Sair da conta'),
+              ],
+            ),
           ),
-        ),
-      ],
-      child: AvatarIniciais(nome: membro.nome),
+        ],
+        child: AvatarIniciais(nome: membro.nome),
+      ),
     );
   }
 }
