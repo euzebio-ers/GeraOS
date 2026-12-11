@@ -56,4 +56,34 @@ void main() {
       expect(distanciaParcial('xyzw', 'iphone12'), greaterThan(2));
     });
   });
+
+  group('ordenarPorRelevancia', () {
+    test('começa com o termo, depois palavra que começa, depois o resto', () {
+      final nomes = ['Carlos Menezes', 'Maria Ana', 'Ana Lima', 'Beatriz'];
+
+      final ordenados = ordenarPorRelevancia(nomes, 'a', (nome) => nome);
+
+      expect(ordenados, ['Ana Lima', 'Maria Ana', 'Carlos Menezes', 'Beatriz']);
+    });
+
+    test('ignora acento e maiúscula', () {
+      final ordenados = ordenarPorRelevancia(
+        ['Bruno', 'Álvaro'],
+        'AL',
+        (nome) => nome,
+      );
+
+      expect(ordenados, ['Álvaro', 'Bruno']);
+    });
+
+    test('mantém a ordem original dentro do mesmo grupo', () {
+      final ordenados = ordenarPorRelevancia(
+        ['Bia', 'Bento', 'Beto'],
+        'b',
+        (nome) => nome,
+      );
+
+      expect(ordenados, ['Bia', 'Bento', 'Beto']);
+    });
+  });
 }

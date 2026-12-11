@@ -43,3 +43,34 @@ int distanciaParcial(String termo, String texto) {
   }
   return anterior.reduce(math.min);
 }
+
+/// Coloca primeiro o que começa com [termo], depois o que tem alguma
+/// palavra começando com ele e, por fim, o que só contém. Dentro de cada
+/// grupo, a ordem original é mantida.
+List<T> ordenarPorRelevancia<T>(
+  Iterable<T> itens,
+  String termo,
+  String Function(T item) texto,
+) {
+  final busca = paraBusca(termo);
+  final separadorDePalavras = RegExp(r'\s+');
+
+  int pontos(T item) {
+    final alvo = paraBusca(texto(item));
+    if (alvo.startsWith(busca)) return 0;
+    final palavras = alvo.split(separadorDePalavras);
+    if (palavras.any((palavra) => palavra.startsWith(busca))) return 1;
+    return 2;
+  }
+
+  var indice = 0;
+  final marcados = [
+    for (final item in itens)
+      (indice: indice++, item: item, pontos: pontos(item)),
+  ];
+  marcados.sort((a, b) {
+    final porPontos = a.pontos.compareTo(b.pontos);
+    return porPontos != 0 ? porPontos : a.indice.compareTo(b.indice);
+  });
+  return [for (final marcado in marcados) marcado.item];
+}
