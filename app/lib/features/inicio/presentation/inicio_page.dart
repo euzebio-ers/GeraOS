@@ -399,8 +399,7 @@ class _CartaoFaturamento extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Faturamento de ${_meses[faturamento.mes.month - 1]} · '
-                          'só admin',
+                          'Faturamento de ${_meses[faturamento.mes.month - 1]}',
                           style: tema.textTheme.labelLarge?.copyWith(
                             color: tema.colorScheme.onSurfaceVariant,
                           ),
