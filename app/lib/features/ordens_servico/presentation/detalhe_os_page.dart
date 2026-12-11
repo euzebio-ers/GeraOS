@@ -12,11 +12,13 @@ import '../../../core/widgets/avatar_iniciais.dart';
 import '../../../core/widgets/lista_formulario.dart';
 import '../../organizacao/data/estado_organizacao.dart';
 import '../data/ordens_servico_repository.dart';
+import '../domain/campo_laudo.dart';
 import '../domain/falha_os.dart';
 import '../domain/formatos_os.dart';
 import '../domain/os_detalhe.dart';
 import '../domain/status_os.dart';
 import 'enviar_os.dart';
+import 'widgets/cartao_equipamento.dart';
 import 'widgets/dialogo_desconto.dart';
 import 'widgets/dialogo_item.dart';
 import 'widgets/dialogo_texto.dart';
@@ -176,6 +178,27 @@ class _Detalhe extends ConsumerWidget {
     );
   }
 
+  Future<void> _editarCampoLaudo(
+    BuildContext context,
+    WidgetRef ref,
+    CampoLaudo campo,
+  ) async {
+    final texto = await pedirCampoLaudo(
+      context,
+      campo,
+      inicial: campo.valorEm(os),
+    );
+    if (texto == null || !context.mounted) return;
+
+    await _executar(
+      context,
+      ref,
+      (repositorio) =>
+          repositorio.salvarCampoLaudo(os.id, campo, campo.normalizar(texto)),
+      campo.mensagemSalvo,
+    );
+  }
+
   Future<void> _alterarGarantia(
     BuildContext context,
     WidgetRef ref,
@@ -253,8 +276,11 @@ class _Detalhe extends ConsumerWidget {
           const SizedBox(height: 16),
           _CartaoCliente(cliente: os.cliente),
           const SizedBox(height: 12),
-          _CartaoEquipamento(
+          CartaoEquipamento(
             os: os,
+            aoEditarCampo: _editavel
+                ? (campo) => _editarCampoLaudo(context, ref, campo)
+                : null,
             aoEditarDiagnostico: _editavel
                 ? () => _editarDiagnostico(context, ref)
                 : null,
@@ -532,77 +558,6 @@ class _CartaoCliente extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CartaoEquipamento extends StatelessWidget {
-  const _CartaoEquipamento({
-    required this.os,
-    this.aoEditarDiagnostico,
-    this.aoAlterarGarantia,
-  });
-
-  final OsDetalhe os;
-  final VoidCallback? aoEditarDiagnostico;
-  final ValueChanged<bool>? aoAlterarGarantia;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final secundario = tema.textTheme.bodyMedium?.copyWith(
-      color: tema.colorScheme.onSurfaceVariant,
-      fontStyle: FontStyle.italic,
-    );
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const _Rotulo('Equipamento'),
-            Text(os.equipamento, style: tema.textTheme.titleMedium),
-            const SizedBox(height: 14),
-            const _Rotulo('Defeito relatado'),
-            Text(os.descricaoProblema),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                const Expanded(child: _Rotulo('Diagnóstico')),
-                if (aoEditarDiagnostico != null)
-                  IconButton(
-                    tooltip: 'Editar diagnóstico',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: aoEditarDiagnostico,
-                    icon: const Icon(Icons.edit_outlined, size: 20),
-                  ),
-              ],
-            ),
-            if (os.diagnostico == null)
-              Text('Ainda sem diagnóstico.', style: secundario)
-            else
-              Text(os.diagnostico!),
-            if (os.acessorios != null) ...[
-              const SizedBox(height: 14),
-              const _Rotulo('Acessórios deixados'),
-              Text(os.acessorios!),
-            ],
-            const SizedBox(height: 6),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Com garantia'),
-              subtitle: Text(
-                os.temGarantia
-                    ? 'Os termos de garantia saem no PDF.'
-                    : 'O PDF mostra "Sem garantia".',
-              ),
-              value: os.temGarantia,
-              onChanged: aoAlterarGarantia,
             ),
           ],
         ),

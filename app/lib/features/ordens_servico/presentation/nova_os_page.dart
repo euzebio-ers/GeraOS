@@ -16,6 +16,7 @@ import '../../../core/widgets/avatar_iniciais.dart';
 import '../../clientes/data/clientes_repository.dart';
 import '../../clientes/domain/cliente_resumo.dart';
 import '../data/ordens_servico_repository.dart';
+import '../domain/campo_laudo.dart';
 import '../domain/formatos_os.dart';
 import '../domain/nova_os.dart';
 import '../domain/sugestoes_equipamento.dart';
@@ -36,6 +37,8 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
   final _email = TextEditingController();
   final _equipamento = TextEditingController();
   final _defeito = TextEditingController();
+  final _numeroSerie = TextEditingController();
+  final _estadoEntrada = TextEditingController();
   final _acessorios = TextEditingController();
   final _valor = TextEditingController();
 
@@ -53,6 +56,8 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
     _email.dispose();
     _equipamento.dispose();
     _defeito.dispose();
+    _numeroSerie.dispose();
+    _estadoEntrada.dispose();
     _acessorios.dispose();
     _valor.dispose();
     super.dispose();
@@ -123,6 +128,8 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
       equipamento: _equipamento.text.trim(),
       descricaoProblema: _defeito.text.trim(),
       acessorios: ouNulo(_acessorios.text),
+      numeroSerie: CampoLaudo.numeroSerie.normalizar(_numeroSerie.text),
+      estadoEntrada: CampoLaudo.estadoEntrada.normalizar(_estadoEntrada.text),
       valorEstimado: textoParaValor(_valor.text),
     );
 
@@ -280,6 +287,19 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
+                    controller: _numeroSerie,
+                    decoration: const InputDecoration(
+                      labelText: 'Nº de série / IMEI',
+                      hintText: 'opcional',
+                    ),
+                    maxLength: 40,
+                    textCapitalization: TextCapitalization.characters,
+                    textInputAction: TextInputAction.next,
+                    validator: CampoLaudo.numeroSerie.validar,
+                    enabled: !_salvando,
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
                     controller: _defeito,
                     decoration: const InputDecoration(
                       labelText: 'Defeito relatado *',
@@ -293,6 +313,20 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
                     enabled: !_salvando,
                   ),
                   const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _estadoEntrada,
+                    decoration: const InputDecoration(
+                      labelText: 'Estado na chegada',
+                      hintText: 'Ex.: risco na tela, tampa trincada',
+                      alignLabelWithHint: true,
+                    ),
+                    minLines: 2,
+                    maxLines: 4,
+                    maxLength: 1000,
+                    textCapitalization: TextCapitalization.sentences,
+                    enabled: !_salvando,
+                  ),
+                  const SizedBox(height: 8),
                   TextFormField(
                     controller: _acessorios,
                     decoration: const InputDecoration(

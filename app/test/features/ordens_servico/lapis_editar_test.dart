@@ -63,7 +63,7 @@ void main() {
   testWidgets('Itens, desconto e diagnóstico mostram o lápis', (tester) async {
     await _abrirDetalhe(tester, StatusOs.emAnalise);
 
-    expect(find.byIcon(Icons.edit_outlined), findsNWidgets(4));
+    expect(find.byIcon(Icons.edit_outlined), findsNWidgets(7));
   });
 
   testWidgets('OS entregue não mostra lápis em nada', (tester) async {

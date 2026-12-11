@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 
 /// Abre uma janela com um campo de texto e devolve o que foi digitado,
 /// ou `null` se a pessoa cancelar.
+///
+/// `validador` confere o texto antes de fechar (a mensagem aparece embaixo
+/// do campo). `maiusculas` liga o teclado em letras maiúsculas.
 Future<String?> pedirTexto(
   BuildContext context, {
   required String titulo,
@@ -17,6 +20,8 @@ Future<String?> pedirTexto(
   String? prefixo,
   TextInputType? teclado,
   List<TextInputFormatter>? formatadores,
+  FormFieldValidator<String>? validador,
+  bool maiusculas = false,
 }) {
   return showDialog<String>(
     context: context,
@@ -33,6 +38,8 @@ Future<String?> pedirTexto(
       prefixo: prefixo,
       teclado: teclado,
       formatadores: formatadores,
+      validador: validador,
+      maiusculas: maiusculas,
     ),
   );
 }
@@ -45,12 +52,14 @@ class _DialogoTexto extends StatefulWidget {
     required this.minLinhas,
     required this.textoConfirmar,
     required this.textoDesistir,
+    required this.maiusculas,
     this.inicial,
     this.ajuda,
     this.maximoCaracteres,
     this.prefixo,
     this.teclado,
     this.formatadores,
+    this.validador,
   });
 
   final String titulo;
@@ -65,6 +74,8 @@ class _DialogoTexto extends StatefulWidget {
   final String? prefixo;
   final TextInputType? teclado;
   final List<TextInputFormatter>? formatadores;
+  final FormFieldValidator<String>? validador;
+  final bool maiusculas;
 
   @override
   State<_DialogoTexto> createState() => _DialogoTextoState();
@@ -85,6 +96,13 @@ class _DialogoTextoState extends State<_DialogoTexto> {
     Navigator.of(context).pop(_campo.text.trim());
   }
 
+  String? _validar(String? valor) {
+    if (widget.obrigatorio && (valor ?? '').trim().isEmpty) {
+      return 'Preencha este campo.';
+    }
+    return widget.validador?.call(valor);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -101,18 +119,16 @@ class _DialogoTextoState extends State<_DialogoTexto> {
             maxLength: widget.maximoCaracteres,
             keyboardType: widget.teclado,
             inputFormatters: widget.formatadores,
-            textCapitalization: TextCapitalization.sentences,
+            textCapitalization: widget.maiusculas
+                ? TextCapitalization.characters
+                : TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: widget.rotulo,
               helperText: widget.ajuda,
               prefixText: widget.prefixo,
               alignLabelWithHint: true,
             ),
-            validator: widget.obrigatorio
-                ? (valor) => (valor ?? '').trim().isEmpty
-                      ? 'Preencha este campo.'
-                      : null
-                : null,
+            validator: _validar,
           ),
         ),
       ),
