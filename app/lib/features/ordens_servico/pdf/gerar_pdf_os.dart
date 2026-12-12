@@ -9,6 +9,7 @@ import '../../../core/formatting/documento.dart';
 import '../../../core/formatting/moeda.dart';
 import '../../../core/formatting/telefone.dart';
 import '../../organizacao/domain/dados_empresa.dart';
+import '../domain/assinatura_os.dart';
 import '../domain/formatos_os.dart';
 import '../domain/os_detalhe.dart';
 import 'tipo_documento_os.dart';
@@ -56,6 +57,8 @@ Future<Uint8List> gerarPdfOs({
   required DadosEmpresa empresa,
   PdfPageFormat formato = PdfPageFormat.a4,
   DateTime? geradoEm,
+  String? assinaturaEquipe,
+  String? nomeResponsavel,
 }) async {
   final fontes = await _carregarFontes();
   final tipo = TipoDocumentoOs.daOs(os);
@@ -190,7 +193,13 @@ Future<Uint8List> gerarPdfOs({
             style: pw.TextStyle(fontSize: 8.5, color: _cinza),
           ),
         ]),
-        _assinaturas(os, empresa, tipo),
+        _assinaturas(
+          os,
+          empresa,
+          tipo,
+          assinaturaEquipe: assinaturaEquipe,
+          nomeResponsavel: nomeResponsavel,
+        ),
       ],
     ),
   );
@@ -428,17 +437,48 @@ pw.Widget _totais(OsDetalhe os) {
   );
 }
 
+/// A assinatura do cliente que vale para este documento: a da entrada no
+/// comprovante, a da entrega no laudo. A recusa do orçamento não conta.
+AssinaturaOs? assinaturaDoDocumento(OsDetalhe os, TipoDocumentoOs tipo) {
+  final momento = switch (tipo) {
+    TipoDocumentoOs.comprovanteEntrada => MomentoAssinatura.entrada,
+    TipoDocumentoOs.laudoEntrega => MomentoAssinatura.entrega,
+    TipoDocumentoOs.cancelada => null,
+  };
+  if (momento == null) return null;
+
+  final assinaturas = os.assinaturas.where(
+    (a) => a.momento == momento && a.tracos != null,
+  );
+  return assinaturas.isEmpty ? null : assinaturas.last;
+}
+
+/// Os traços salvos ("M10 20 L30 40 ...") como um SVG que o PDF desenha,
+/// na mesma escala do quadro de assinatura (1000 x 300).
+String svgDaAssinatura(String tracos) =>
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300">'
+    '<path d="$tracos" fill="none" stroke="#1F2326" stroke-width="7" '
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 /// A declaração do cliente, a data e as duas assinaturas. É um bloco só:
 /// se não couber no fim da página, vai inteiro para a próxima.
 pw.Widget _assinaturas(
   OsDetalhe os,
   DadosEmpresa empresa,
-  TipoDocumentoOs tipo,
-) {
+  TipoDocumentoOs tipo, {
+  String? assinaturaEquipe,
+  String? nomeResponsavel,
+}) {
+  final doCliente = assinaturaDoDocumento(os, tipo);
   final entregue = os.entregueEm;
-  final data = tipo == TipoDocumentoOs.laudoEntrega && entregue != null
-      ? dataCompleta(entregue)
-      : '_____ / _____ / __________';
+  final String data;
+  if (doCliente != null) {
+    data = dataCompleta(doCliente.assinadoEm);
+  } else if (tipo == TipoDocumentoOs.laudoEntrega && entregue != null) {
+    data = dataCompleta(entregue);
+  } else {
+    data = '_____ / _____ / __________';
+  }
 
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -455,16 +495,28 @@ pw.Widget _assinaturas(
       ),
       pw.SizedBox(height: 10),
       pw.Text('Data: $data', style: const pw.TextStyle(fontSize: 9)),
-      pw.SizedBox(height: 40),
+      pw.SizedBox(height: 12),
       pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Expanded(
-            child: _assinatura('Assinatura do cliente', os.cliente.nome),
+            child: _assinatura(
+              'Assinatura do cliente',
+              doCliente?.nome ?? os.cliente.nome,
+              tracos: doCliente?.tracos,
+              detalhe: doCliente == null
+                  ? null
+                  : 'Assinado ${doCliente.peloLink ? 'pelo link' : 'no balcão'}'
+                        ' em ${dataHoraCompleta(doCliente.assinadoEm)}',
+            ),
           ),
           pw.SizedBox(width: 32),
           pw.Expanded(
-            child: _assinatura('Responsável pela assistência', empresa.nome),
+            child: _assinatura(
+              'Responsável pela assistência',
+              nomeResponsavel ?? empresa.nome,
+              tracos: assinaturaEquipe,
+            ),
           ),
         ],
       ),
@@ -472,13 +524,31 @@ pw.Widget _assinaturas(
   );
 }
 
-pw.Widget _assinatura(String rotulo, String nome) {
+/// Uma assinatura: o desenho (quando há) sobre a linha, o nome e o papel.
+/// Sem desenho, o espaço fica em branco para assinar à mão.
+pw.Widget _assinatura(
+  String rotulo,
+  String nome, {
+  String? tracos,
+  String? detalhe,
+}) {
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
+      pw.SizedBox(
+        height: 42,
+        child: tracos == null
+            ? null
+            : pw.Align(
+                alignment: pw.Alignment.bottomLeft,
+                child: pw.SvgImage(svg: svgDaAssinatura(tracos), height: 42),
+              ),
+      ),
       pw.Divider(color: PdfColors.grey700, thickness: 0.7),
       pw.Text(nome, style: const pw.TextStyle(fontSize: 9)),
       pw.Text(rotulo, style: pw.TextStyle(fontSize: 8, color: _cinza)),
+      if (detalhe != null)
+        pw.Text(detalhe, style: pw.TextStyle(fontSize: 7, color: _cinza)),
     ],
   );
 }
