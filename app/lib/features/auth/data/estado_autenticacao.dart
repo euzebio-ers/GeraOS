@@ -18,6 +18,10 @@ abstract class EstadoAutenticacao extends ChangeNotifier {
 
   /// Chamado depois que a nova senha foi salva.
   void concluirRecuperacao();
+
+  /// `true` no primeiro acesso de quem foi cadastrado pelo administrador:
+  /// a pessoa ainda precisa criar a senha.
+  bool get primeiroAcesso => false;
 }
 
 /// Implementação real, baseada na sessão do Supabase Auth.
@@ -46,7 +50,12 @@ class EstadoAutenticacaoSupabase extends EstadoAutenticacao {
   String? get usuarioId => _auth.currentUser?.id;
 
   @override
-  bool get recuperandoSenha => _recuperandoSenha;
+  bool get recuperandoSenha => _recuperandoSenha || primeiroAcesso;
+
+  /// A Edge Function cadastrar-tecnico marca a conta nova assim.
+  @override
+  bool get primeiroAcesso =>
+      _auth.currentUser?.userMetadata?['precisa_criar_senha'] == true;
 
   @override
   void concluirRecuperacao() {

@@ -104,3 +104,74 @@ update public.ordens_servico set status = 'em_andamento'
   where id in ('0c0c0c0c-0000-0000-0000-000000000005', '0c0c0c0c-0000-0000-0000-000000000007');
 update public.ordens_servico set status = 'em_analise'
   where id = '0c0c0c0c-0000-0000-0000-000000000006';
+
+-- ===== 7. Técnico da equipe (já fez o primeiro acesso) =====
+-- Login: tecnico@geraos.local / Geraos2026
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password,
+  email_confirmed_at, last_sign_in_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+) values (
+  '00000000-0000-0000-0000-000000000000',
+  'eeeeeeee-0000-0000-0000-000000000002',
+  'authenticated', 'authenticated',
+  'tecnico@geraos.local',
+  extensions.crypt('Geraos2026', extensions.gen_salt('bf')),
+  now(), now(),
+  '{"provider": "email", "providers": ["email"]}',
+  '{"nome": "Rafael Moura"}',
+  now(), now(),
+  '', '', '', ''
+);
+
+insert into auth.identities (
+  id, user_id, provider_id, identity_data, provider,
+  last_sign_in_at, created_at, updated_at
+) values (
+  gen_random_uuid(),
+  'eeeeeeee-0000-0000-0000-000000000002',
+  'eeeeeeee-0000-0000-0000-000000000002',
+  '{"sub": "eeeeeeee-0000-0000-0000-000000000002", "email": "tecnico@geraos.local"}',
+  'email',
+  now(), now(), now()
+);
+
+insert into public.membros (organizacao_id, usuario_id, nome, papel) values
+  ('0a0a0a0a-0000-0000-0000-000000000001',
+   'eeeeeeee-0000-0000-0000-000000000002',
+   'Rafael Moura', 'tecnico');
+
+-- ===== 8. Dados completos para o PDF =====
+update public.organizacoes
+   set endereco = 'Av. Sete de Setembro, 1200, Loja 3, Centro, Salvador - BA',
+       termos_garantia = 'Garantia de 90 dias para o serviço realizado e para as peças trocadas, '
+                      || 'contados da data de entrega. A garantia não cobre quedas, contato com '
+                      || 'líquidos ou violação do aparelho por terceiros.'
+ where id = '0a0a0a0a-0000-0000-0000-000000000001';
+
+-- Laudo: número de série, estado na chegada, diagnóstico e serviço realizado.
+update public.ordens_servico
+   set numero_serie = 'R5CW30ABCDE',
+       estado_entrada = 'Riscos leves na traseira. Tela sem trincas.',
+       diagnostico = 'Conector de carga oxidado.',
+       servico_realizado = 'Troca do conector de carga e teste de recarga por 30 minutos.'
+ where id = '0c0c0c0c-0000-0000-0000-000000000002';
+
+update public.ordens_servico
+   set numero_serie = 'CNB1K23456',
+       estado_entrada = 'Bandeja de papel com a trava quebrada.',
+       diagnostico = 'Roletes de tração sujos e desgastados.',
+       servico_realizado = 'Limpeza interna e ajuste do tracionador. Teste com 20 folhas.'
+ where id = '0c0c0c0c-0000-0000-0000-000000000004';
+
+update public.ordens_servico
+   set numero_serie = '356789104567891',
+       estado_entrada = 'Tela trincada no canto inferior direito. Carcaça sem amassados.',
+       diagnostico = 'Display e touch danificados pela queda.'
+ where id = '0c0c0c0c-0000-0000-0000-000000000007';
+
+update public.ordens_servico
+   set numero_serie = 'SM-41500731310372',
+       estado_entrada = 'Arranhão na tampa traseira.'
+ where id = '0c0c0c0c-0000-0000-0000-000000000008';

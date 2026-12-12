@@ -8,6 +8,9 @@ import '../data/auth_repository.dart';
 import '../data/estado_autenticacao.dart';
 import '../domain/falha_autenticacao.dart';
 
+/// Tela de criar a senha. Serve para dois casos:
+/// - quem tocou em "Esqueci minha senha" e veio pelo link do e-mail;
+/// - o técnico cadastrado pelo administrador, no primeiro acesso.
 class NovaSenhaPage extends ConsumerStatefulWidget {
   const NovaSenhaPage({super.key});
 
@@ -34,18 +37,27 @@ class _NovaSenhaPageState extends ConsumerState<NovaSenhaPage> {
   Future<void> _salvar() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final auth = ref.read(estadoAutenticacaoProvider);
+    // Lido antes de salvar: depois disso a marca de primeiro acesso some.
+    final primeiroAcesso = auth.primeiroAcesso;
+    final mensagens = ScaffoldMessenger.of(context);
+
     setState(() {
       _carregando = true;
       _erro = null;
     });
 
-    final mensagens = ScaffoldMessenger.of(context);
-
     try {
       await ref.read(authRepositoryProvider).definirNovaSenha(_senha.text);
-      ref.read(estadoAutenticacaoProvider).concluirRecuperacao();
+      auth.concluirRecuperacao();
       mensagens.showSnackBar(
-        const SnackBar(content: Text('Senha alterada com sucesso.')),
+        SnackBar(
+          content: Text(
+            primeiroAcesso
+                ? 'Senha criada. Bem-vindo à equipe!'
+                : 'Senha alterada com sucesso.',
+          ),
+        ),
       );
       if (mounted) context.go(Rotas.paginaInicial);
     } on FalhaAutenticacao catch (falha) {
@@ -58,9 +70,9 @@ class _NovaSenhaPageState extends ConsumerState<NovaSenhaPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final primeiroAcesso = ref.watch(estadoAutenticacaoProvider).primeiroAcesso;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Nova senha')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -73,8 +85,17 @@ class _NovaSenhaPageState extends ConsumerState<NovaSenhaPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'Escolha uma nova senha para a sua conta.',
+                      Text(
+                        primeiroAcesso ? 'Crie sua senha' : 'Nova senha',
+                        style: tema.textTheme.headlineMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        primeiroAcesso
+                            ? 'Bem-vindo à equipe! Crie uma senha para entrar '
+                                  'no GeraOS.'
+                            : 'Escolha uma nova senha para a sua conta.',
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 24),
@@ -136,7 +157,11 @@ class _NovaSenhaPageState extends ConsumerState<NovaSenhaPage> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Salvar nova senha'),
+                            : Text(
+                                primeiroAcesso
+                                    ? 'Criar senha e entrar'
+                                    : 'Salvar nova senha',
+                              ),
                       ),
                     ],
                   ),
