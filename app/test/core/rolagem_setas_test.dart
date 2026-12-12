@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geraos/core/widgets/rolagem_horizontal.dart';
 
 /// 12 itens de 100 px numa tela de 800 px: sobram itens à direita.
-Widget _lista({ValueChanged<int>? aoTocar}) => MaterialApp(
+Widget _lista() => MaterialApp(
   home: Scaffold(
     body: SizedBox(
       height: 48,

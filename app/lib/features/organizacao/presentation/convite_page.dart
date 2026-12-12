@@ -168,14 +168,26 @@ class _ConviteState extends ConsumerState<_Convite> {
           ),
         ] else if (membro != null) ...[
           Text(
-            'Você já faz parte da ${membro.nomeOrganizacao}. '
-            'Para entrar em outra empresa, use outra conta.',
+            'Esta conta já é da ${membro.nomeOrganizacao}.',
+            style: tema.textTheme.titleSmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Cada conta participa de uma empresa só. Para entrar na equipe '
+            'da ${widget.convite.nomeEmpresa}, saia e crie uma conta com '
+            'outro e-mail.',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
           FilledButton(
+            onPressed: () => ref.read(authRepositoryProvider).sair(),
+            child: const Text('Sair e criar outra conta'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
             onPressed: () => context.go(Rotas.paginaInicial),
-            child: const Text('Ir para o início'),
+            child: Text('Voltar para a ${membro.nomeOrganizacao}'),
           ),
         ] else
           Form(
