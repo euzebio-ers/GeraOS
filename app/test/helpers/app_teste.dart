@@ -33,6 +33,7 @@ class EstadoAutenticacaoFalso extends EstadoAutenticacao {
   EstadoAutenticacaoFalso({
     required this.logado,
     this.recuperandoSenha = false,
+    this.primeiroAcesso = false,
   });
 
   @override
@@ -40,6 +41,9 @@ class EstadoAutenticacaoFalso extends EstadoAutenticacao {
 
   @override
   bool recuperandoSenha;
+
+  @override
+  bool primeiroAcesso;
 
   @override
   String? get usuarioId => logado ? 'usuario-teste' : null;
@@ -52,6 +56,7 @@ class EstadoAutenticacaoFalso extends EstadoAutenticacao {
   @override
   void concluirRecuperacao() {
     recuperandoSenha = false;
+    primeiroAcesso = false;
     notifyListeners();
   }
 }
@@ -475,6 +480,20 @@ class EquipeRepositoryFalso implements EquipeRepository {
     final erro = falha;
     if (erro != null) throw erro;
     membroDesativado = membroId;
+  }
+
+  /// O que `cadastrarTecnico` recebeu por último.
+  ({String nome, String email, String destino})? tecnicoCadastrado;
+
+  @override
+  Future<void> cadastrarTecnico({
+    required String nome,
+    required String email,
+    required String destino,
+  }) async {
+    final erro = falha;
+    if (erro != null) throw erro;
+    tecnicoCadastrado = (nome: nome, email: email, destino: destino);
   }
 
   /// O que `verConvite` devolve (null: o convite não vale mais).

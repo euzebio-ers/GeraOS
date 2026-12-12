@@ -73,7 +73,13 @@ class AuthRepository {
 
   Future<void> definirNovaSenha(String senha) async {
     try {
-      await _supabase.auth.updateUser(UserAttributes(password: senha));
+      await _supabase.auth.updateUser(
+        UserAttributes(
+          password: senha,
+          // Primeiro acesso concluído: o app não pede mais para criar a senha.
+          data: {'precisa_criar_senha': false},
+        ),
+      );
       await _supabase.auth.signOut(scope: SignOutScope.others);
     } on AuthException catch (erro) {
       throw FalhaAutenticacao.de(

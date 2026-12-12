@@ -115,10 +115,10 @@ void main() {
     expect(find.byTooltip('Desativar Carla Dias'), findsNothing);
   });
 
-  testWidgets('Convidar técnico mostra o QR code e o link', (tester) async {
+  testWidgets('Convidar por link mostra o QR code e o link', (tester) async {
     final repositorio = await abrirEquipe(tester);
 
-    await tester.tap(find.text('Convidar técnico'));
+    await tester.tap(find.text('Convidar por link'));
     await tester.pumpAndSettle();
 
     expect(repositorio.convitesCriados, 1);
@@ -180,7 +180,7 @@ void main() {
       'Limite de 10 convites pendentes. Cancele algum antes de criar outro.',
     );
 
-    await tester.tap(find.text('Convidar técnico'));
+    await tester.tap(find.text('Convidar por link'));
     await tester.pumpAndSettle();
 
     expect(

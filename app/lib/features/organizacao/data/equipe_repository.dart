@@ -86,6 +86,31 @@ class EquipeRepository {
       });
 
   /// Executa e traduz os erros para `FalhaEquipe`.
+  /// Cria a conta do técnico e manda o e-mail de convite. Quem faz isso é
+  /// a Edge Function `cadastrar-tecnico`, no servidor.
+  Future<void> cadastrarTecnico({
+    required String nome,
+    required String email,
+    required String destino,
+  }) async {
+    try {
+      await _supabase.functions.invoke(
+        'cadastrar-tecnico',
+        body: {'nome': nome, 'email': email, 'destino': destino},
+      );
+    } on FunctionException catch (erro) {
+      final detalhes = erro.details;
+      final mensagem = detalhes is Map ? detalhes['erro'] as String? : null;
+      throw FalhaEquipe(
+        mensagem ?? 'Não foi possível cadastrar. Tente novamente.',
+      );
+    } on Exception {
+      throw const FalhaEquipe(
+        'Não foi possível cadastrar. Verifique sua conexão e tente novamente.',
+      );
+    }
+  }
+
   Future<T> _executar<T>(Future<T> Function() operacao) async {
     try {
       return await operacao();

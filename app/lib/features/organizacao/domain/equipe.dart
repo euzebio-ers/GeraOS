@@ -9,6 +9,7 @@ class MembroEquipe {
     required this.ehAdmin,
     required this.ativo,
     required this.eu,
+    this.aguardandoPrimeiroAcesso = false,
   });
 
   factory MembroEquipe.deJson(Map<String, dynamic> json) => MembroEquipe(
@@ -18,6 +19,8 @@ class MembroEquipe {
     ehAdmin: json['papel'] == 'administrador',
     ativo: json['ativo'] as bool,
     eu: json['eu'] as bool? ?? false,
+    aguardandoPrimeiroAcesso:
+        json['aguardando_primeiro_acesso'] as bool? ?? false,
   );
 
   final String id;
@@ -28,6 +31,9 @@ class MembroEquipe {
 
   /// É a pessoa logada.
   final bool eu;
+
+  /// Cadastrado pelo administrador, mas ainda não entrou para criar a senha.
+  final bool aguardandoPrimeiroAcesso;
 
   String get papel => ehAdmin ? 'Administrador' : 'Técnico';
 }

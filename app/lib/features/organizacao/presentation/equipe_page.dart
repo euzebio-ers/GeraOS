@@ -7,6 +7,7 @@ import '../../../core/widgets/avatar_iniciais.dart';
 import '../data/equipe_repository.dart';
 import '../data/estado_organizacao.dart';
 import '../domain/equipe.dart';
+import 'dialogo_cadastrar_tecnico.dart';
 import 'dialogo_convite.dart';
 
 /// Equipe da empresa: convidar técnicos, cancelar convites e desativar
@@ -42,6 +43,16 @@ class _EquipePageState extends ConsumerState<EquipePage> {
     } finally {
       if (mounted) setState(() => _criando = false);
     }
+  }
+
+  Future<void> _cadastrar() async {
+    final mensagens = ScaffoldMessenger.of(context);
+    final email = await cadastrarTecnico(context);
+    if (email == null) return;
+    ref.invalidate(membrosEquipeProvider);
+    mensagens.showSnackBar(
+      SnackBar(content: Text('Convite enviado para $email.')),
+    );
   }
 
   Future<void> _cancelarConvite(ConvitePendente convite) async {
@@ -150,18 +161,28 @@ class _EquipePageState extends ConsumerState<EquipePage> {
               padding: const EdgeInsets.all(24),
               children: [
                 Text(
-                  'Convide técnicos para usar o GeraOS na sua empresa. '
-                  'Cada convite serve para uma pessoa e vale por 48 horas.',
+                  'Cadastre o técnico pelo e-mail: ele recebe um link para '
+                  'criar a senha. Se preferir, gere um convite por link ou '
+                  'QR code, que vale por 48 horas.',
                   style: tema.textTheme.bodyMedium?.copyWith(
                     color: tema.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
+                  onPressed: _criando ? null : _cadastrar,
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  label: const Text('Cadastrar técnico'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
                   onPressed: _criando ? null : _convidar,
                   icon: const Icon(Icons.qr_code_2_rounded),
-                  label: const Text('Convidar técnico'),
-                  style: FilledButton.styleFrom(
+                  label: const Text('Convidar por link'),
+                  style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                   ),
                 ),
@@ -257,6 +278,8 @@ class _CartaoMembro extends StatelessWidget {
       membro.papel,
       if (membro.email.isNotEmpty) membro.email,
       if (!membro.ativo) 'desativado',
+      if (membro.ativo && membro.aguardandoPrimeiroAcesso)
+        'aguardando o primeiro acesso',
     ].join(' · ');
 
     return Opacity(
