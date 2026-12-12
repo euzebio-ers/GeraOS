@@ -18,7 +18,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
     await tester.pumpAndSettle();
 
-    expect(find.text('Criar OS'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Criar OS'), findsOneWidget);
   });
 
   testWidgets('A tecla / vai para a busca de OS', (tester) async {

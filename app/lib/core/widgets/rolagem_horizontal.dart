@@ -10,12 +10,23 @@ import 'package:flutter/services.dart';
 /// senão a roda deixaria de rolar a tela.
 ///
 /// Quando há mais itens escondidos de um lado, a borda daquele lado mostra
-/// um degradê com uma seta, para deixar claro que dá para arrastar.
+/// um degradê com uma seta. Tocar na seta anda a lista para aquele lado.
 class RolagemHorizontal extends StatefulWidget {
   const RolagemHorizontal({super.key, required this.children, this.padding});
 
   final List<Widget> children;
   final EdgeInsetsGeometry? padding;
+
+  /// Rola a lista até deixar o item de [contexto] no meio dela.
+  /// Use com o `context` do próprio item (um `Builder` em volta dele).
+  static Future<void> centralizar(BuildContext contexto) {
+    return Scrollable.ensureVisible(
+      contexto,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
 
   @override
   State<RolagemHorizontal> createState() => _RolagemHorizontalState();
@@ -65,6 +76,20 @@ class _RolagemHorizontalState extends State<RolagemHorizontal> {
     _controle.jumpTo(destino);
   }
 
+  /// Anda uns 70% da largura visível para a esquerda (-1) ou direita (1).
+  void _andar(int direcao) {
+    if (!_controle.hasClients) return;
+    final posicao = _controle.position;
+    final destino = (posicao.pixels + direcao * posicao.viewportDimension * 0.7)
+        .clamp(posicao.minScrollExtent, posicao.maxScrollExtent)
+        .toDouble();
+    _controle.animateTo(
+      destino,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
   Widget _borda({required Key chave, required bool aEsquerda}) {
     final tema = Theme.of(context);
     final fundo = tema.scaffoldBackgroundColor;
@@ -75,24 +100,37 @@ class _RolagemHorizontalState extends State<RolagemHorizontal> {
       bottom: 0,
       left: aEsquerda ? 0 : null,
       right: aEsquerda ? null : 0,
-      width: 36,
-      child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: aEsquerda ? Alignment.centerLeft : Alignment.centerRight,
-              end: aEsquerda ? Alignment.centerRight : Alignment.centerLeft,
-              colors: [fundo, fundo.withValues(alpha: 0)],
-            ),
-          ),
-          child: Align(
-            alignment: aEsquerda ? Alignment.centerLeft : Alignment.centerRight,
-            child: Icon(
-              aEsquerda
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
-              size: 22,
-              color: tema.colorScheme.onSurfaceVariant,
+      width: 40,
+      child: Semantics(
+        button: true,
+        label: aEsquerda ? 'Ver itens anteriores' : 'Ver mais itens',
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _andar(aEsquerda ? -1 : 1),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: aEsquerda
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  end: aEsquerda ? Alignment.centerRight : Alignment.centerLeft,
+                  colors: [fundo, fundo.withValues(alpha: 0)],
+                ),
+              ),
+              child: Align(
+                alignment: aEsquerda
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
+                child: Icon(
+                  aEsquerda
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  size: 24,
+                  color: tema.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
           ),
         ),
