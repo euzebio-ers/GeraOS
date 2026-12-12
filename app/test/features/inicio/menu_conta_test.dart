@@ -82,7 +82,7 @@ void main() {
     await tester.tap(find.byKey(const Key('menu-ajustes')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sair da conta'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Ajustes'), findsOneWidget);
   });
 
   testWidgets('Sair da conta no menu leva ao login', (tester) async {

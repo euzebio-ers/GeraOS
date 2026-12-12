@@ -24,6 +24,7 @@ import 'package:geraos/features/ordens_servico/domain/status_os.dart';
 import 'package:geraos/features/ordens_servico/domain/sugestoes_equipamento.dart';
 import 'package:geraos/features/organizacao/data/equipe_repository.dart';
 import 'package:geraos/features/organizacao/data/estado_organizacao.dart';
+import 'package:geraos/features/organizacao/data/minha_assinatura_repository.dart';
 import 'package:geraos/features/organizacao/data/organizacao_repository.dart';
 import 'package:geraos/features/organizacao/domain/dados_empresa.dart';
 import 'package:geraos/features/organizacao/domain/equipe.dart';
@@ -393,6 +394,7 @@ Future<SharedPreferences> montarApp(
   OrdensServicoRepository? ordensServicoRepository,
   EquipeRepository? equipeRepository,
   LinkClienteRepository? linkClienteRepository,
+  MinhaAssinaturaRepository? minhaAssinaturaRepository,
   bool esperarAnimacoes = true,
   bool tutorialVisto = true,
 }) async {
@@ -424,6 +426,9 @@ Future<SharedPreferences> montarApp(
         ),
         linkClienteRepositoryProvider.overrideWithValue(
           linkClienteRepository ?? LinkClienteRepositoryFalso(),
+        ),
+        minhaAssinaturaRepositoryProvider.overrideWithValue(
+          minhaAssinaturaRepository ?? MinhaAssinaturaRepositoryFalso(),
         ),
       ],
       child: const GeraOsApp(),
@@ -552,5 +557,25 @@ class LinkClienteRepositoryFalso implements LinkClienteRepository {
       aprovado: aprovado,
       observacao: observacao,
     );
+  }
+}
+
+/// Versão falsa da assinatura da pessoa logada.
+class MinhaAssinaturaRepositoryFalso implements MinhaAssinaturaRepository {
+  MinhaAssinaturaRepositoryFalso({this.assinatura});
+
+  /// A assinatura guardada (null: ainda não cadastrou).
+  String? assinatura;
+
+  /// Quantas vezes salvou ou apagou.
+  int salvamentos = 0;
+
+  @override
+  Future<String?> buscar() async => assinatura;
+
+  @override
+  Future<void> salvar(String? tracos) async {
+    salvamentos++;
+    assinatura = tracos;
   }
 }

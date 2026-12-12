@@ -26,6 +26,7 @@ abstract final class Rotas {
   static const novoCliente = '/clientes/novo';
   static const dadosEmpresa = '/mais/empresa';
   static const equipe = '/mais/equipe';
+  static const minhaAssinatura = '/mais/assinatura';
   static String cliente(String id) => '/clientes/$id';
   static String editarCliente(String id) => '/clientes/$id/editar';
   static String clienteNaLista(String id) =>
