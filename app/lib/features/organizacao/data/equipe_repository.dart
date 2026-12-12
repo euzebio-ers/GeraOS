@@ -93,6 +93,10 @@ class EquipeRepository {
       rethrow;
     } on PostgrestException catch (erro) {
       throw switch (erro.code) {
+        'P0001' when erro.message.contains('já pertence') => const FalhaEquipe(
+          'Esta conta já é de outra empresa. Saia e crie uma conta com '
+          'outro e-mail para entrar nesta equipe.',
+        ),
         'P0001' || 'P0002' || '42501' => FalhaEquipe(erro.message),
         _ => const FalhaEquipe('Não foi possível concluir. Tente novamente.'),
       };

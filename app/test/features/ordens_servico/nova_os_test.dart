@@ -47,9 +47,9 @@ Future<void> preencherCampo(WidgetTester tester, String rotulo, String texto) =>
 
 /// O botão fica no fim do formulário: rola até ele antes de tocar.
 Future<void> tocarCriarOs(WidgetTester tester) async {
-  await tester.ensureVisible(find.text('Criar OS'));
+  await tester.ensureVisible(find.widgetWithText(FilledButton, 'Criar OS'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Criar OS'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Criar OS'));
   await tester.pumpAndSettle();
 }
 

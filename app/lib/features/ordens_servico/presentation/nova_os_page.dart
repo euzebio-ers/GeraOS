@@ -168,7 +168,7 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nova OS'),
+        title: const Text('Criar OS'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),

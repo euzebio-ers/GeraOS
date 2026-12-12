@@ -102,9 +102,9 @@ Future<void> _criarOs(
   await _preencher(tester, 'Nº de série / IMEI', numeroSerie);
   await _preencher(tester, 'Defeito relatado *', 'Não liga');
   await _preencher(tester, 'Estado na chegada', '  Tampa trincada  ');
-  await tester.ensureVisible(find.text('Criar OS'));
+  await tester.ensureVisible(find.widgetWithText(FilledButton, 'Criar OS'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Criar OS'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Criar OS'));
   await tester.pumpAndSettle();
 }
 

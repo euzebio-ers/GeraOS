@@ -206,7 +206,7 @@ class _ListaOsPageState extends ConsumerState<ListaOsPage> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: IconButton.filled(
-              tooltip: 'Nova OS',
+              tooltip: 'Criar OS',
               onPressed: () => context.push(Rotas.novaOs),
               icon: const Icon(Icons.add_rounded),
             ),
@@ -236,14 +236,19 @@ class _ListaOsPageState extends ConsumerState<ListaOsPage> {
                 for (final filtro in FiltroStatus.values)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(
-                        contagem.isEmpty
-                            ? filtro.rotulo
-                            : '${filtro.rotulo} ${filtro.contar(contagem)}',
+                    child: Builder(
+                      builder: (contextoChip) => ChoiceChip(
+                        label: Text(
+                          contagem.isEmpty
+                              ? filtro.rotulo
+                              : '${filtro.rotulo} ${filtro.contar(contagem)}',
+                        ),
+                        selected: _filtro == filtro,
+                        onSelected: (_) {
+                          _escolherFiltro(filtro);
+                          RolagemHorizontal.centralizar(contextoChip);
+                        },
                       ),
-                      selected: _filtro == filtro,
-                      onSelected: (_) => _escolherFiltro(filtro),
                     ),
                   ),
               ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -15,6 +16,10 @@ import 'core/preferences/preferencias.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
+  // No navegador, o endereço acompanha as telas abertas com push (Equipe,
+  // Dados da empresa, ficha do cliente...). Sem isso, o F5 voltava para a
+  // tela de baixo, porque a barra de endereço continuava na anterior.
+  GoRouter.optionURLReflectsImperativeAPIs = true;
   _registrarLicencasDasFontes();
 
   Ambiente.validar();

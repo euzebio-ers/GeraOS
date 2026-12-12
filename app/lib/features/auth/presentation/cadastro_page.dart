@@ -85,7 +85,6 @@ class _CadastroPageState extends ConsumerState<CadastroPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Criar conta')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -111,6 +110,12 @@ class _CadastroPageState extends ConsumerState<CadastroPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(
+              'Criar conta',
+              style: tema.textTheme.headlineMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
             if (_porConvite) ...[
               const Text(
                 'Você vai entrar na equipe pelo convite, então não '

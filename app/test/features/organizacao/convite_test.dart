@@ -187,10 +187,8 @@ void main() {
     );
     await abrirConvite(tester);
 
-    expect(
-      find.textContaining('Você já faz parte da Outra Assistência'),
-      findsOneWidget,
-    );
+    expect(find.text('Esta conta já é da Outra Assistência.'), findsOneWidget);
+    expect(find.text('Voltar para a Outra Assistência'), findsOneWidget);
     expect(find.text('Entrar na equipe'), findsNothing);
   });
 

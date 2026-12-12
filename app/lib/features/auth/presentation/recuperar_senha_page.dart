@@ -53,7 +53,6 @@ class _RecuperarSenhaPageState extends ConsumerState<RecuperarSenhaPage> {
     final tema = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Recuperar senha')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -65,6 +64,12 @@ class _RecuperarSenhaPageState extends ConsumerState<RecuperarSenhaPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Text(
+                      'Recuperar senha',
+                      style: tema.textTheme.headlineMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
                     if (_enviado)
                       const Text(
                         'Se existir uma conta com este e-mail, você vai receber '
