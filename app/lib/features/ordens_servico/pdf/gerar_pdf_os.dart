@@ -11,7 +11,7 @@ import '../../../core/formatting/telefone.dart';
 import '../../organizacao/domain/dados_empresa.dart';
 import '../domain/formatos_os.dart';
 import '../domain/os_detalhe.dart';
-import '../domain/status_os.dart';
+import 'tipo_documento_os.dart';
 
 /// As fontes do GeraOS, as mesmas do app, embutidas no PDF.
 class _Fontes {
@@ -46,9 +46,11 @@ Future<_Fontes> _carregarFontes() => _fontes ??= () async {
 final _verde = PdfColor.fromHex('#0B7A62');
 final _cinza = PdfColor.fromHex('#5F676C');
 final _linha = PdfColor.fromHex('#D9DCD6');
+final _fundo = PdfColor.fromHex('#F4F6F3');
 
-/// Gera o PDF da OS, com os dados da empresa no cabeçalho
-/// e os termos de garantia no rodapé.
+/// Gera o PDF da OS. O documento muda conforme a etapa (veja
+/// [TipoDocumentoOs]): comprovante de entrada enquanto a OS está em
+/// aberto, laudo técnico quando o serviço termina.
 Future<Uint8List> gerarPdfOs({
   required OsDetalhe os,
   required DadosEmpresa empresa,
@@ -56,11 +58,13 @@ Future<Uint8List> gerarPdfOs({
   DateTime? geradoEm,
 }) async {
   final fontes = await _carregarFontes();
+  final tipo = TipoDocumentoOs.daOs(os);
   final quando = geradoEm ?? DateTime.now();
   final pequeno = pw.TextStyle(fontSize: 8, color: _cinza);
+  final numero = formatarNumeroOs(os.numero);
 
   final documento = pw.Document(
-    title: 'OS ${formatarNumeroOs(os.numero)}',
+    title: '${tipo.titulo} · OS $numero',
     author: empresa.nome,
     creator: 'GeraOS',
   );
@@ -70,7 +74,7 @@ Future<Uint8List> gerarPdfOs({
       pageTheme: pw.PageTheme(
         pageFormat: formato,
         margin: const pw.EdgeInsets.fromLTRB(36, 36, 36, 28),
-        buildBackground: os.status == StatusOs.cancelada
+        buildBackground: tipo == TipoDocumentoOs.cancelada
             ? (contexto) => _marcaDagua(fontes)
             : null,
         theme: pw.ThemeData.withFont(
@@ -78,13 +82,30 @@ Future<Uint8List> gerarPdfOs({
           bold: fontes.negrito,
         ),
       ),
+      // Da segunda página em diante, uma linha lembra de qual OS é.
+      header: (contexto) => contexto.pageNumber == 1
+          ? pw.SizedBox()
+          : pw.Container(
+              margin: const pw.EdgeInsets.only(bottom: 12),
+              padding: const pw.EdgeInsets.only(bottom: 4),
+              decoration: pw.BoxDecoration(
+                border: pw.Border(
+                  bottom: pw.BorderSide(color: _linha, width: 0.7),
+                ),
+              ),
+              child: pw.Text(
+                '${empresa.nome}  ·  ${tipo.titulo}  ·  OS $numero',
+                style: pequeno,
+              ),
+            ),
       footer: (contexto) => pw.Padding(
         padding: const pw.EdgeInsets.only(top: 12),
         child: pw.Row(
           children: [
             pw.Expanded(
               child: pw.Text(
-                'Gerado pelo GeraOS em ${dataHoraCompleta(quando)}',
+                'OS $numero  ·  Gerado pelo GeraOS em '
+                '${dataHoraCompleta(quando)}',
                 style: pequeno,
               ),
             ),
@@ -96,8 +117,8 @@ Future<Uint8List> gerarPdfOs({
         ),
       ),
       build: (contexto) => [
-        _cabecalho(os, empresa, fontes),
-        _secao('Cliente', [
+        _cabecalho(os, empresa, tipo, fontes),
+        ..._secao('Cliente', [
           pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
@@ -116,51 +137,60 @@ Future<Uint8List> gerarPdfOs({
             ],
           ),
         ]),
-        _secao('Equipamento', [
-          _campo('Aparelho', os.equipamento),
-          _campo('Defeito relatado', os.descricaoProblema),
-          if (os.acessorios != null)
-            _campo('Acessórios deixados', os.acessorios!),
-          _campo('Diagnóstico', os.diagnostico ?? 'Ainda sem diagnóstico.'),
+        ..._secao('Aparelho', [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                flex: 5,
+                child: _campo('Marca e modelo', os.equipamento),
+              ),
+              pw.Expanded(
+                flex: 3,
+                child: _campo(
+                  'Nº de série / IMEI',
+                  os.numeroSerie ?? '—',
+                  fonte: os.numeroSerie == null ? null : fontes.mono,
+                ),
+              ),
+            ],
+          ),
+          ..._texto('Acessórios deixados', os.acessorios ?? 'Nenhum.'),
+          ..._texto('Estado na chegada', os.estadoEntrada ?? 'Não registrado.'),
         ]),
-        _secao('Orçamento', [
+        ..._secao(tipo.secaoAtendimento, [
+          ..._texto('Defeito relatado pelo cliente', os.descricaoProblema),
+          if (os.diagnostico != null)
+            ..._texto('Diagnóstico', os.diagnostico!)
+          else if (tipo != TipoDocumentoOs.comprovanteEntrada)
+            ..._texto('Diagnóstico', 'Não registrado.'),
+          if (tipo == TipoDocumentoOs.laudoEntrega)
+            ..._texto(
+              'Serviço realizado',
+              os.servicoRealizado ?? 'Não registrado.',
+            ),
+        ]),
+        ..._secao(tipo.secaoValores, [
           if (os.itens.isEmpty)
-            pw.Text('A orçar.', style: pw.TextStyle(color: _cinza))
+            pw.Text(
+              'A orçar.',
+              style: pw.TextStyle(fontSize: 10, color: _cinza),
+            )
           else ...[
             _tabelaItens(os),
             pw.SizedBox(height: 8),
             _totais(os),
           ],
         ]),
-        if (!os.temGarantia)
-          _secao('Garantia', [
-            pw.Text(
-              'Sem garantia.',
-              style: pw.TextStyle(fontSize: 8.5, color: _cinza),
-            ),
-          ])
-        else if (empresa.termosGarantia != null)
-          _secao('Garantia', [
-            pw.Text(
-              empresa.termosGarantia!,
-              style: pw.TextStyle(fontSize: 8.5, color: _cinza),
-            ),
-          ])
-        else
-          _secao('Garantia', [
-            pw.Text(
-              'Com garantia.',
-              style: pw.TextStyle(fontSize: 8.5, color: _cinza),
-            ),
-          ]),
-        pw.SizedBox(height: 44),
-        pw.Row(
-          children: [
-            pw.Expanded(child: _assinatura('Assinatura do cliente')),
-            pw.SizedBox(width: 32),
-            pw.Expanded(child: _assinatura('Responsável pela assistência')),
-          ],
-        ),
+        ..._secao('Garantia', [
+          pw.Text(
+            !os.temGarantia
+                ? 'Sem garantia.'
+                : empresa.termosGarantia ?? 'Com garantia.',
+            style: pw.TextStyle(fontSize: 8.5, color: _cinza),
+          ),
+        ]),
+        _assinaturas(os, empresa, tipo),
       ],
     ),
   );
@@ -189,13 +219,19 @@ pw.Widget _marcaDagua(_Fontes fontes) => pw.FullPage(
   ),
 );
 
-pw.Widget _cabecalho(OsDetalhe os, DadosEmpresa empresa, _Fontes fontes) {
+pw.Widget _cabecalho(
+  OsDetalhe os,
+  DadosEmpresa empresa,
+  TipoDocumentoOs tipo,
+  _Fontes fontes,
+) {
   final contatos = [
     if (empresa.documento != null) documentoComRotulo(empresa.documento!),
     if (empresa.telefone != null) formatarTelefone(empresa.telefone!),
     if (empresa.email != null) empresa.email!,
   ];
   final detalhe = pw.TextStyle(fontSize: 9, color: _cinza);
+  final emAberto = tipo == TipoDocumentoOs.comprovanteEntrada;
 
   return pw.Container(
     padding: const pw.EdgeInsets.only(bottom: 12),
@@ -226,7 +262,7 @@ pw.Widget _cabecalho(OsDetalhe os, DadosEmpresa empresa, _Fontes fontes) {
           crossAxisAlignment: pw.CrossAxisAlignment.end,
           children: [
             pw.Text(
-              'ORDEM DE SERVIÇO',
+              tipo.titulo.toUpperCase(),
               style: pw.TextStyle(
                 font: fontes.negrito,
                 fontSize: 8,
@@ -246,12 +282,17 @@ pw.Widget _cabecalho(OsDetalhe os, DadosEmpresa empresa, _Fontes fontes) {
               'Entrada: ${dataHoraCompleta(os.criadoEm)}',
               style: detalhe,
             ),
-            pw.Text('Status: ${os.status.rotulo}', style: detalhe),
-            if (os.previsaoEntrega != null)
+            if (os.entregueEm != null)
+              pw.Text(
+                'Entrega: ${dataHoraCompleta(os.entregueEm!)}',
+                style: detalhe,
+              )
+            else if (emAberto && os.previsaoEntrega != null)
               pw.Text(
                 'Previsão: ${dataCompleta(os.previsaoEntrega!)}',
                 style: detalhe,
               ),
+            pw.Text('Status: ${os.status.rotulo}', style: detalhe),
           ],
         ),
       ],
@@ -260,39 +301,47 @@ pw.Widget _cabecalho(OsDetalhe os, DadosEmpresa empresa, _Fontes fontes) {
 }
 
 /// Título da seção em verde e maiúsculas, seguido do conteúdo.
-pw.Widget _secao(String titulo, List<pw.Widget> conteudo) {
-  return pw.Column(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      pw.SizedBox(height: 16),
-      pw.Text(
-        titulo.toUpperCase(),
-        style: pw.TextStyle(
-          fontWeight: pw.FontWeight.bold,
-          fontSize: 8,
-          color: _verde,
-          letterSpacing: 1,
-        ),
-      ),
-      pw.SizedBox(height: 6),
-      ...conteudo,
-    ],
-  );
-}
+///
+/// Devolve uma lista, e não uma coluna, para o PDF poder quebrar a página
+/// no meio da seção quando o texto é longo.
+List<pw.Widget> _secao(String titulo, List<pw.Widget> conteudo) => [
+  pw.SizedBox(height: 16),
+  pw.Text(
+    titulo.toUpperCase(),
+    style: pw.TextStyle(
+      fontWeight: pw.FontWeight.bold,
+      fontSize: 8,
+      color: _verde,
+      letterSpacing: 1,
+    ),
+  ),
+  pw.SizedBox(height: 6),
+  ...conteudo,
+];
 
-/// Um rótulo pequeno em cinza com o valor embaixo.
-pw.Widget _campo(String rotulo, String valor) {
+/// Um rótulo pequeno em cinza com o valor embaixo, para valores curtos
+/// que ficam lado a lado numa linha.
+pw.Widget _campo(String rotulo, String valor, {pw.Font? fonte}) {
   return pw.Padding(
     padding: const pw.EdgeInsets.only(bottom: 6, right: 8),
     child: pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(rotulo, style: pw.TextStyle(fontSize: 7.5, color: _cinza)),
-        pw.Text(valor, style: const pw.TextStyle(fontSize: 10)),
+        pw.Text(valor, style: pw.TextStyle(fontSize: 10, font: fonte)),
       ],
     ),
   );
 }
+
+/// Rótulo e texto que podem ser longos (estado, diagnóstico, serviço):
+/// soltos, e não numa coluna, para o texto poder continuar na próxima
+/// página.
+List<pw.Widget> _texto(String rotulo, String valor) => [
+  pw.Text(rotulo, style: pw.TextStyle(fontSize: 7.5, color: _cinza)),
+  pw.Text(valor, style: const pw.TextStyle(fontSize: 10)),
+  pw.SizedBox(height: 6),
+];
 
 /// 1.0 → "1"; 1.5 → "1,5".
 String _quantidade(double valor) => valor == valor.roundToDouble()
@@ -379,11 +428,56 @@ pw.Widget _totais(OsDetalhe os) {
   );
 }
 
-pw.Widget _assinatura(String rotulo) {
+/// A declaração do cliente, a data e as duas assinaturas. É um bloco só:
+/// se não couber no fim da página, vai inteiro para a próxima.
+pw.Widget _assinaturas(
+  OsDetalhe os,
+  DadosEmpresa empresa,
+  TipoDocumentoOs tipo,
+) {
+  final entregue = os.entregueEm;
+  final data = tipo == TipoDocumentoOs.laudoEntrega && entregue != null
+      ? dataCompleta(entregue)
+      : '_____ / _____ / __________';
+
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.SizedBox(height: 20),
+      pw.Container(
+        width: double.infinity,
+        padding: const pw.EdgeInsets.all(10),
+        decoration: pw.BoxDecoration(
+          color: _fundo,
+          borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+        ),
+        child: pw.Text(tipo.declaracao, style: const pw.TextStyle(fontSize: 9)),
+      ),
+      pw.SizedBox(height: 10),
+      pw.Text('Data: $data', style: const pw.TextStyle(fontSize: 9)),
+      pw.SizedBox(height: 40),
+      pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Expanded(
+            child: _assinatura('Assinatura do cliente', os.cliente.nome),
+          ),
+          pw.SizedBox(width: 32),
+          pw.Expanded(
+            child: _assinatura('Responsável pela assistência', empresa.nome),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+pw.Widget _assinatura(String rotulo, String nome) {
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
       pw.Divider(color: PdfColors.grey700, thickness: 0.7),
+      pw.Text(nome, style: const pw.TextStyle(fontSize: 9)),
       pw.Text(rotulo, style: pw.TextStyle(fontSize: 8, color: _cinza)),
     ],
   );
