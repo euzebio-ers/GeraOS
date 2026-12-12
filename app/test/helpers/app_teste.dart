@@ -12,9 +12,12 @@ import 'package:geraos/features/clientes/domain/cliente.dart';
 import 'package:geraos/features/clientes/domain/cliente_resumo.dart';
 import 'package:geraos/features/link_cliente/data/link_cliente_repository.dart';
 import 'package:geraos/features/link_cliente/domain/link_cliente.dart';
+import 'package:geraos/features/ordens_servico/data/assinaturas_repository.dart';
 import 'package:geraos/features/ordens_servico/data/ordens_servico_repository.dart';
+import 'package:geraos/features/ordens_servico/domain/assinatura_os.dart';
 import 'package:geraos/features/ordens_servico/domain/campo_laudo.dart';
 import 'package:geraos/features/ordens_servico/domain/dados_item.dart';
+import 'package:geraos/features/ordens_servico/domain/falha_os.dart';
 import 'package:geraos/features/ordens_servico/domain/faturamento.dart';
 import 'package:geraos/features/ordens_servico/domain/filtro_status.dart';
 import 'package:geraos/features/ordens_servico/domain/nova_os.dart';
@@ -395,6 +398,7 @@ Future<SharedPreferences> montarApp(
   EquipeRepository? equipeRepository,
   LinkClienteRepository? linkClienteRepository,
   MinhaAssinaturaRepository? minhaAssinaturaRepository,
+  AssinaturasRepository? assinaturasRepository,
   bool esperarAnimacoes = true,
   bool tutorialVisto = true,
 }) async {
@@ -429,6 +433,9 @@ Future<SharedPreferences> montarApp(
         ),
         minhaAssinaturaRepositoryProvider.overrideWithValue(
           minhaAssinaturaRepository ?? MinhaAssinaturaRepositoryFalso(),
+        ),
+        assinaturasRepositoryProvider.overrideWithValue(
+          assinaturasRepository ?? AssinaturasRepositoryFalso(),
         ),
       ],
       child: const GeraOsApp(),
@@ -577,5 +584,37 @@ class MinhaAssinaturaRepositoryFalso implements MinhaAssinaturaRepository {
   Future<void> salvar(String? tracos) async {
     salvamentos++;
     assinatura = tracos;
+  }
+}
+
+/// Versão falsa do link para o cliente e da assinatura no balcão.
+class AssinaturasRepositoryFalso implements AssinaturasRepository {
+  /// Se definida, as ações lançam esta falha.
+  FalhaOs? falha;
+
+  /// Para que foi o último link criado.
+  FinalidadeLink? finalidadeCriada;
+
+  /// O que a última assinatura no balcão recebeu.
+  ({MomentoAssinatura momento, String nome, String tracos})? balcao;
+
+  @override
+  Future<LinkCriado> criarLink(String osId, FinalidadeLink finalidade) async {
+    final erro = falha;
+    if (erro != null) throw erro;
+    finalidadeCriada = finalidade;
+    return LinkCriado(token: 'abc123', expiraEm: DateTime(2026, 12, 14, 18));
+  }
+
+  @override
+  Future<void> assinarNoBalcao(
+    String osId, {
+    required MomentoAssinatura momento,
+    required String nome,
+    required String tracos,
+  }) async {
+    final erro = falha;
+    if (erro != null) throw erro;
+    balcao = (momento: momento, nome: nome, tracos: tracos);
   }
 }

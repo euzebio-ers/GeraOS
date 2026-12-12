@@ -24,6 +24,7 @@ import 'widgets/dialogo_item.dart';
 import 'widgets/dialogo_texto.dart';
 import 'widgets/etiqueta_status.dart';
 import 'widgets/folha_status.dart';
+import 'widgets/secao_assinaturas.dart';
 
 class DetalheOsPage extends ConsumerWidget {
   const DetalheOsPage({super.key, required this.osId});
@@ -300,6 +301,7 @@ class _Detalhe extends ConsumerWidget {
                 : null,
           ),
           const SizedBox(height: 24),
+          SecaoAssinaturas(os: os),
           _Historico(os: os),
         ],
       ),
