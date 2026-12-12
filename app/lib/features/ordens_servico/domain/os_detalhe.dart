@@ -1,3 +1,4 @@
+import 'assinatura_os.dart';
 import 'status_os.dart';
 
 /// Um serviço ou peça da OS.
@@ -119,6 +120,7 @@ class OsDetalhe {
     this.criadoPorNome,
     this.itens = const [],
     this.historico = const [],
+    this.assinaturas = const [],
   });
 
   factory OsDetalhe.deJson(Map<String, dynamic> json) => OsDetalhe(
@@ -157,6 +159,11 @@ class OsDetalhe {
     historico: [
       for (final registro in json['historico'] as List<dynamic>)
         RegistroHistorico.deJson(registro as Map<String, dynamic>),
+    ],
+    assinaturas: [
+      for (final assinatura
+          in json['assinaturas'] as List<dynamic>? ?? const [])
+        AssinaturaOs.deJson(assinatura as Map<String, dynamic>),
     ],
   );
 
@@ -203,6 +210,9 @@ class OsDetalhe {
   final ClienteDaOs cliente;
   final List<ItemOs> itens;
   final List<RegistroHistorico> historico;
+
+  /// Assinaturas e respostas do cliente, da mais antiga para a mais nova.
+  final List<AssinaturaOs> assinaturas;
 
   /// Soma dos itens, antes do desconto.
   double get subtotal =>

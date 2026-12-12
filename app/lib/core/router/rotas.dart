@@ -26,6 +26,7 @@ abstract final class Rotas {
   static const novoCliente = '/clientes/novo';
   static const dadosEmpresa = '/mais/empresa';
   static const equipe = '/mais/equipe';
+  static const minhaAssinatura = '/mais/assinatura';
   static String cliente(String id) => '/clientes/$id';
   static String editarCliente(String id) => '/clientes/$id/editar';
   static String clienteNaLista(String id) =>
@@ -35,10 +36,15 @@ abstract final class Rotas {
   static const gravarOs = '/gravar';
   static const tutorial = '/tutorial';
   static String convite(String token) => '/convite/$token';
+  static String linkCliente(String token) => '/assinar/$token';
 
   /// Diz se o endereço é o de um convite, como "/convite/ab12…".
   static bool ehConvite(String? caminho) =>
       caminho != null && RegExp(r'^/convite/[A-Za-z0-9]+$').hasMatch(caminho);
+
+  /// Diz se o endereço é o de um link do cliente, como "/assinar/ab12…".
+  static bool ehLinkCliente(String? caminho) =>
+      caminho != null && RegExp(r'^/assinar/[A-Za-z0-9]+$').hasMatch(caminho);
 
   /// Para onde a pessoa vai depois de entrar no app.
   static const paginaInicial = inicio;

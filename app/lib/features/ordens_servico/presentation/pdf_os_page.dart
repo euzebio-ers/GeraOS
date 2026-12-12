@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
 import '../../organizacao/data/estado_organizacao.dart';
+import '../../organizacao/data/minha_assinatura_repository.dart';
 import '../data/ordens_servico_repository.dart';
 import '../domain/formatos_os.dart';
 import '../pdf/compartilhar_pdf.dart';
@@ -23,6 +24,8 @@ class PdfOsPage extends ConsumerWidget {
     final empresa = ref.watch(dadosEmpresaProvider);
     final detalhe = os.value;
     final dados = empresa.value;
+    final minhaAssinatura = ref.watch(minhaAssinaturaProvider);
+    final responsavel = ref.watch(membroAtualProvider)?.nome;
 
     final Widget corpo;
     if (os.hasError || empresa.hasError) {
@@ -35,7 +38,9 @@ class PdfOsPage extends ConsumerWidget {
           ),
         ),
       );
-    } else if (detalhe == null || dados == null) {
+    } else if (detalhe == null ||
+        dados == null ||
+        (minhaAssinatura.isLoading && !minhaAssinatura.hasValue)) {
       corpo = const Center(child: CircularProgressIndicator());
     } else {
       final nomeArquivo = TipoDocumentoOs.daOs(detalhe)
@@ -43,8 +48,13 @@ class PdfOsPage extends ConsumerWidget {
       corpo = _NomeDaAba(
         nome: nomeArquivo.replaceAll('.pdf', ''),
         child: PdfPreview(
-          build: (formato) =>
-              gerarPdfOs(os: detalhe, empresa: dados, formato: formato),
+          build: (formato) => gerarPdfOs(
+            os: detalhe,
+            empresa: dados,
+            formato: formato,
+            assinaturaEquipe: minhaAssinatura.value,
+            nomeResponsavel: responsavel,
+          ),
           pdfFileName: nomeArquivo,
           initialPageFormat: PdfPageFormat.a4,
           allowSharing: false,

@@ -58,6 +58,17 @@ class ConfiguracoesPage extends ConsumerWidget {
                 ),
               ),
             ],
+            const SizedBox(height: 12),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const Icon(Icons.draw_outlined),
+                title: const Text('Minha assinatura'),
+                subtitle: const Text('Vai no comprovante e no laudo'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Rotas.minhaAssinatura),
+              ),
+            ),
             const SizedBox(height: 32),
           ],
           Text('Ajuda', style: tema.textTheme.titleMedium),
