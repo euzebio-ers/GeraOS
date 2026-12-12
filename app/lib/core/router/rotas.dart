@@ -35,10 +35,15 @@ abstract final class Rotas {
   static const gravarOs = '/gravar';
   static const tutorial = '/tutorial';
   static String convite(String token) => '/convite/$token';
+  static String linkCliente(String token) => '/assinar/$token';
 
   /// Diz se o endereço é o de um convite, como "/convite/ab12…".
   static bool ehConvite(String? caminho) =>
       caminho != null && RegExp(r'^/convite/[A-Za-z0-9]+$').hasMatch(caminho);
+
+  /// Diz se o endereço é o de um link do cliente, como "/assinar/ab12…".
+  static bool ehLinkCliente(String? caminho) =>
+      caminho != null && RegExp(r'^/assinar/[A-Za-z0-9]+$').hasMatch(caminho);
 
   /// Para onde a pessoa vai depois de entrar no app.
   static const paginaInicial = inicio;

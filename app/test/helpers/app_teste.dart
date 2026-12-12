@@ -10,6 +10,8 @@ import 'package:geraos/features/auth/domain/resultado_cadastro.dart';
 import 'package:geraos/features/clientes/data/clientes_repository.dart';
 import 'package:geraos/features/clientes/domain/cliente.dart';
 import 'package:geraos/features/clientes/domain/cliente_resumo.dart';
+import 'package:geraos/features/link_cliente/data/link_cliente_repository.dart';
+import 'package:geraos/features/link_cliente/domain/link_cliente.dart';
 import 'package:geraos/features/ordens_servico/data/ordens_servico_repository.dart';
 import 'package:geraos/features/ordens_servico/domain/campo_laudo.dart';
 import 'package:geraos/features/ordens_servico/domain/dados_item.dart';
@@ -390,6 +392,7 @@ Future<SharedPreferences> montarApp(
   ClientesRepository? clientesRepository,
   OrdensServicoRepository? ordensServicoRepository,
   EquipeRepository? equipeRepository,
+  LinkClienteRepository? linkClienteRepository,
   bool esperarAnimacoes = true,
   bool tutorialVisto = true,
 }) async {
@@ -418,6 +421,9 @@ Future<SharedPreferences> montarApp(
         ),
         equipeRepositoryProvider.overrideWithValue(
           equipeRepository ?? EquipeRepositoryFalso(),
+        ),
+        linkClienteRepositoryProvider.overrideWithValue(
+          linkClienteRepository ?? LinkClienteRepositoryFalso(),
         ),
       ],
       child: const GeraOsApp(),
@@ -511,5 +517,40 @@ class EquipeRepositoryFalso implements EquipeRepository {
     if (erro != null) throw erro;
     conviteAceito = token;
     nomeAoAceitar = nome;
+  }
+}
+
+/// Versão falsa do link que o cliente abre sem login.
+class LinkClienteRepositoryFalso implements LinkClienteRepository {
+  LinkClienteRepositoryFalso({this.link});
+
+  /// O que `ver` devolve (null: o código não existe).
+  LinkCliente? link;
+
+  /// Se definida, `responder` lança esta falha.
+  FalhaLinkCliente? falha;
+
+  /// O que `responder` recebeu por último.
+  ({String nome, String? tracos, bool? aprovado, String? observacao})? resposta;
+
+  @override
+  Future<LinkCliente?> ver(String token) async => link;
+
+  @override
+  Future<void> responder(
+    String token, {
+    required String nome,
+    String? tracos,
+    bool? aprovado,
+    String? observacao,
+  }) async {
+    final erro = falha;
+    if (erro != null) throw erro;
+    resposta = (
+      nome: nome,
+      tracos: tracos,
+      aprovado: aprovado,
+      observacao: observacao,
+    );
   }
 }

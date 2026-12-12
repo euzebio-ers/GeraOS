@@ -12,6 +12,7 @@ import '../../features/auth/presentation/recuperar_senha_page.dart';
 import '../../features/clientes/presentation/cliente_form_page.dart';
 import '../../features/clientes/presentation/clientes_page.dart';
 import '../../features/clientes/presentation/ficha_cliente_page.dart';
+import '../../features/link_cliente/presentation/link_cliente_page.dart';
 import '../../features/configuracoes/presentation/configuracoes_page.dart';
 import '../../features/inicio/presentation/inicio_page.dart';
 import '../../features/ordens_servico/presentation/detalhe_os_page.dart';
@@ -44,6 +45,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: Listenable.merge([auth, organizacao]),
     redirect: (context, state) {
       final local = state.matchedLocation;
+
+      // O link do cliente abre com ou sem login e não passa pelo resto.
+      if (Rotas.ehLinkCliente(local)) return null;
       final telaPublica = Rotas.publicas.contains(local);
       final telaDeEntrada = telaPublica || Rotas.entrada.contains(local);
 
@@ -251,6 +255,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/convite/:token',
         builder: (context, state) =>
             ConvitePage(token: state.pathParameters['token']!),
+      ),
+      GoRoute(
+        path: '/assinar/:token',
+        builder: (context, state) =>
+            LinkClientePage(token: state.pathParameters['token']!),
       ),
     ],
   );
