@@ -7,6 +7,8 @@ import 'package:geraos/features/auth/data/auth_repository.dart';
 import 'package:geraos/features/auth/data/estado_autenticacao.dart';
 import 'package:geraos/features/auth/domain/falha_autenticacao.dart';
 import 'package:geraos/features/auth/domain/resultado_cadastro.dart';
+import 'package:geraos/features/avisos/data/avisos_repository.dart';
+import 'package:geraos/features/avisos/domain/aviso.dart';
 import 'package:geraos/features/clientes/data/clientes_repository.dart';
 import 'package:geraos/features/clientes/domain/cliente.dart';
 import 'package:geraos/features/clientes/domain/cliente_resumo.dart';
@@ -399,6 +401,7 @@ Future<SharedPreferences> montarApp(
   LinkClienteRepository? linkClienteRepository,
   MinhaAssinaturaRepository? minhaAssinaturaRepository,
   AssinaturasRepository? assinaturasRepository,
+  AvisosRepository? avisosRepository,
   bool esperarAnimacoes = true,
   bool tutorialVisto = true,
 }) async {
@@ -436,6 +439,9 @@ Future<SharedPreferences> montarApp(
         ),
         assinaturasRepositoryProvider.overrideWithValue(
           assinaturasRepository ?? AssinaturasRepositoryFalso(),
+        ),
+        avisosRepositoryProvider.overrideWithValue(
+          avisosRepository ?? AvisosRepositoryFalso(),
         ),
       ],
       child: const GeraOsApp(),
@@ -616,5 +622,24 @@ class AssinaturasRepositoryFalso implements AssinaturasRepository {
     final erro = falha;
     if (erro != null) throw erro;
     balcao = (momento: momento, nome: nome, tracos: tracos);
+  }
+}
+
+/// Versão falsa dos avisos da equipe.
+class AvisosRepositoryFalso implements AvisosRepository {
+  AvisosRepositoryFalso({List<Aviso>? avisos}) : avisos = avisos ?? [];
+
+  List<Aviso> avisos;
+
+  /// Quantas vezes marcou os avisos como vistos.
+  int marcacoes = 0;
+
+  @override
+  Future<List<Aviso>> listar() async => avisos;
+
+  @override
+  Future<void> marcarVistos() async {
+    marcacoes++;
+    avisos = [for (final aviso in avisos) aviso.comoVisto];
   }
 }

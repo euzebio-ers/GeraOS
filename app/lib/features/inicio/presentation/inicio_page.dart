@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../ajuda/botao_ajuda.dart';
 import '../../ajuda/topicos_ajuda.dart';
+import '../../avisos/presentation/sino_avisos.dart';
 import '../../../core/formatting/moeda.dart';
 import '../../../core/layout/larguras.dart';
 import '../../../core/router/rotas.dart';
@@ -152,6 +153,7 @@ class _Cabecalho extends StatelessWidget {
             ],
           ),
         ),
+        if (membro != null) const SinoAvisos(),
         if (membro != null) MenuConta(membro: membro),
       ],
     );

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/ajuda/tutorial_page.dart';
 import '../../features/ajuda/tutorial_visto.dart';
+import '../../features/avisos/presentation/avisos_page.dart';
 import '../../features/auth/data/estado_autenticacao.dart';
 import '../../features/auth/presentation/cadastro_page.dart';
 import '../../features/auth/presentation/login_page.dart';
@@ -256,6 +257,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Rotas.tutorial,
         builder: (context, state) => const TutorialPage(),
+      ),
+      GoRoute(
+        path: Rotas.avisos,
+        builder: (context, state) => const AvisosPage(),
       ),
       GoRoute(
         path: '/convite/:token',

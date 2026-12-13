@@ -35,6 +35,7 @@ abstract final class Rotas {
   // Por cima das abas
   static const gravarOs = '/gravar';
   static const tutorial = '/tutorial';
+  static const avisos = '/avisos';
   static String convite(String token) => '/convite/$token';
   static String linkCliente(String token) => '/assinar/$token';
 

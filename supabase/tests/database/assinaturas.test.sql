@@ -140,7 +140,8 @@ select is(
 select ok(
   (select hash_documento = encode(extensions.digest(documento::text, 'sha256'), 'hex')
           and nome = 'Paula Reis' and origem = 'link'
-     from public.assinaturas_os where momento = 'aprovacao'),
+     from public.assinaturas_os where momento = 'aprovacao'
+      and os_id = 'dddddddd-0000-0000-0000-000000000001'),
   'A assinatura guarda o documento visto e o hash dele'
 );
 
