@@ -16,9 +16,11 @@ import '../domain/campo_laudo.dart';
 import '../domain/falha_os.dart';
 import '../domain/formatos_os.dart';
 import '../domain/os_detalhe.dart';
+import '../domain/regras_assinatura.dart';
 import '../domain/status_os.dart';
 import 'enviar_os.dart';
 import 'widgets/cartao_equipamento.dart';
+import 'widgets/confirmar_retirada.dart';
 import 'widgets/dialogo_desconto.dart';
 import 'widgets/dialogo_item.dart';
 import 'widgets/dialogo_texto.dart';
@@ -84,7 +86,8 @@ class _Detalhe extends ConsumerWidget {
       os.status != StatusOs.entregue && os.status != StatusOs.cancelada;
 
   /// Executa uma alteração, avisa as telas e mostra o resultado.
-  Future<void> _executar(
+  /// Devolve se deu certo.
+  Future<bool> _executar(
     BuildContext context,
     WidgetRef ref,
     Future<void> Function(OrdensServicoRepository repositorio) acao,
@@ -108,6 +111,7 @@ class _Detalhe extends ConsumerWidget {
             margin: margem,
           ),
         );
+      return true;
     } on FalhaOs catch (falha) {
       mensagens
         ..hideCurrentSnackBar()
@@ -118,6 +122,7 @@ class _Detalhe extends ConsumerWidget {
             margin: margem,
           ),
         );
+      return false;
     }
   }
 
@@ -150,13 +155,25 @@ class _Detalhe extends ConsumerWidget {
       if (motivo == null || !context.mounted) return;
     }
 
-    await _executar(
+    final alterou = await _executar(
       context,
       ref,
       (repositorio) =>
           repositorio.alterarStatus(os.id, novo, observacao: motivo),
       'Status alterado para ${novo.rotuloDetalhado}.',
     );
+
+    // Entregou o aparelho: já pede a confirmação da retirada.
+    if (alterou &&
+        novo == StatusOs.entregue &&
+        retiradaPendente(os) &&
+        context.mounted) {
+      await confirmarRetirada(
+        context,
+        os: os,
+        empresa: ref.read(membroAtualProvider)?.nomeOrganizacao ?? '',
+      );
+    }
   }
 
   Future<void> _editarDiagnostico(BuildContext context, WidgetRef ref) async {

@@ -5,24 +5,19 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/ambiente.dart';
+import '../../../core/formatting/datas.dart';
 import '../../../core/formatting/telefone.dart';
 import '../../../core/router/rotas.dart';
 import '../../link_cliente/domain/link_cliente.dart';
-import '../../organizacao/data/estado_organizacao.dart';
-import '../../organizacao/data/minha_assinatura_repository.dart';
-import '../../organizacao/data/organizacao_repository.dart';
-import '../../organizacao/domain/dados_empresa.dart';
 import '../data/assinaturas_repository.dart';
 import '../domain/falha_os.dart';
 import '../domain/mensagem_os.dart';
 import '../domain/os_detalhe.dart';
 import '../domain/regras_assinatura.dart';
-import '../pdf/compartilhar_pdf.dart';
-import '../pdf/gerar_pdf_os.dart';
-import '../pdf/tipo_documento_os.dart';
+import '../domain/status_os.dart';
 import 'widgets/dialogo_texto.dart';
 
-enum _OpcaoEnvio { whatsapp, whatsappComPdf, link, pdf }
+enum _OpcaoEnvio { whatsapp, link, pdf }
 
 /// O botão "Enviar OS": pergunta como enviar e segue com a opção escolhida.
 Future<void> enviarOs(
@@ -31,25 +26,28 @@ Future<void> enviarOs(
   required String empresa,
 }) async {
   final telefone = os.cliente.telefone;
-  final finalidades = finalidadesDoLink(os);
+  final finalidades = finalidadesDaMensagem(os);
   final opcao = await _escolherOpcao(
     context,
     temTelefone: telefone != null,
-    podeEnviarLink: finalidades.isNotEmpty,
+    finalidades: finalidades,
+    legendaDoLink: legendaDoLink(os),
   );
   if (opcao == null || !context.mounted) return;
 
   switch (opcao) {
     case _OpcaoEnvio.pdf:
       context.push(Rotas.pdfOs(os.id));
-    case _OpcaoEnvio.whatsappComPdf:
-      await _enviarComPdf(context, os: os, empresa: empresa);
     case _OpcaoEnvio.link:
-      await _enviarLink(
+      final finalidade = finalidades.length == 1
+          ? finalidades.single
+          : await _escolherFinalidade(context, finalidades);
+      if (finalidade == null || !context.mounted) return;
+      await enviarLinkCliente(
         context,
         os: os,
         empresa: empresa,
-        finalidades: finalidades,
+        finalidade: finalidade,
       );
     case _OpcaoEnvio.whatsapp:
       final texto = await pedirTexto(
@@ -68,94 +66,33 @@ Future<void> enviarOs(
   }
 }
 
-/// A mensagem e o PDF juntos: abre a lista de compartilhamento do aparelho,
-/// onde a pessoa escolhe o WhatsApp. Sem essa lista (no computador), baixa
-/// o PDF e abre a conversa com a mensagem, para anexar o arquivo.
-Future<void> _enviarComPdf(
-  BuildContext context, {
-  required OsDetalhe os,
-  required String empresa,
-}) async {
-  final telefone = os.cliente.telefone;
-  final texto = await pedirTexto(
-    context,
-    titulo: 'Mensagem para ${primeiroNome(os.cliente.nome)}',
-    rotulo: 'Mensagem',
-    ajuda: 'O PDF vai junto. Na lista que abrir, escolha o WhatsApp.',
-    inicial: mensagemWhatsApp(os, empresa: empresa),
-    obrigatorio: true,
-    minLinhas: 6,
-    maximoCaracteres: 1000,
-    textoConfirmar: 'Enviar com o PDF',
-  );
-  if (texto == null || !context.mounted) return;
-
-  final mensagens = ScaffoldMessenger.of(context);
-  final container = ProviderScope.containerOf(context, listen: false);
-  final Uint8List bytes;
-  try {
-    bytes = await _gerarPdf(container, os, empresa: empresa);
-  } on Exception {
-    mensagens.showSnackBar(
-      const SnackBar(
-        content: Text('Não foi possível gerar o PDF. Tente de novo.'),
-      ),
-    );
-    return;
+/// O que a opção "Mensagem com link para o cliente" faz nesta OS.
+String legendaDoLink(OsDetalhe os) {
+  final finalidades = finalidadesDaMensagem(os);
+  final aprovar = finalidades.contains(FinalidadeLink.aprovarOrcamento);
+  final entrada = finalidades.contains(FinalidadeLink.assinarEntrada);
+  if (aprovar && entrada) {
+    return 'O cliente aprova o orçamento ou confirma a entrada pelo celular';
   }
-
-  final compartilhou = await compartilharPdf(
-    bytes,
-    nomeArquivo: TipoDocumentoOs.daOs(os).nomeArquivo(os.numero),
-    texto: texto,
-  );
-  if (compartilhou || telefone == null) return;
-
-  mensagens.showSnackBar(
-    const SnackBar(
-      content: Text('O PDF foi baixado. Anexe o arquivo na conversa.'),
-    ),
-  );
-  await _abrirWhatsApp(mensagens, telefone, texto);
-}
-
-/// O mesmo PDF da tela "PDF da OS": dados da empresa e a assinatura de
-/// quem está enviando.
-Future<Uint8List> _gerarPdf(
-  ProviderContainer container,
-  OsDetalhe os, {
-  required String empresa,
-}) async {
-  final membro = container.read(membroAtualProvider);
-  final dados = membro == null
-      ? DadosEmpresa(nome: empresa)
-      : await container
-            .read(organizacaoRepositoryProvider)
-            .buscarDadosEmpresa(membro.organizacaoId);
-  final assinatura = await container
-      .read(minhaAssinaturaRepositoryProvider)
-      .buscar();
-  return gerarPdfOs(
-    os: os,
-    empresa: dados,
-    assinaturaEquipe: assinatura,
-    nomeResponsavel: membro?.nome,
-  );
+  if (aprovar) {
+    return 'O cliente vê o orçamento e aprova ou recusa pelo celular';
+  }
+  if (entrada) return 'O cliente confirma pelo celular a entrada do aparelho';
+  if (os.status == StatusOs.pronta || os.status == StatusOs.entregue) {
+    return 'A retirada é confirmada na loja, com o cliente presente';
+  }
+  return 'Nada para o cliente confirmar nesta OS';
 }
 
 /// Cria o link de uso único e manda pelo WhatsApp. Sem telefone
-/// cadastrado, copia o link para colar onde quiser.
-Future<void> _enviarLink(
+/// cadastrado, copia o link para colar onde quiser. Também é usado na
+/// retirada, quando o cliente confirma no próprio celular, na loja.
+Future<void> enviarLinkCliente(
   BuildContext context, {
   required OsDetalhe os,
   required String empresa,
-  required List<FinalidadeLink> finalidades,
+  required FinalidadeLink finalidade,
 }) async {
-  final finalidade = finalidades.length == 1
-      ? finalidades.single
-      : await _escolherFinalidade(context, finalidades);
-  if (finalidade == null || !context.mounted) return;
-
   final mensagens = ScaffoldMessenger.of(context);
   final LinkCriado link;
   try {
@@ -172,6 +109,7 @@ Future<void> _enviarLink(
   final endereco = link.endereco(Ambiente.origemDosLinks);
   final telefone = os.cliente.telefone;
   if (telefone == null) {
+    // O aviso vem antes: copiar pode demorar a responder em alguns aparelhos.
     mensagens.showSnackBar(
       const SnackBar(
         content: Text('Link copiado. Cole na conversa com o cliente.'),
@@ -185,7 +123,9 @@ Future<void> _enviarLink(
     context,
     titulo: 'Link para ${primeiroNome(os.cliente.nome)}',
     rotulo: 'Mensagem',
-    ajuda: 'O link vale por 48 horas e só pode ser usado uma vez.',
+    ajuda:
+        'O link vale até ${dataHoraCompleta(link.expiraEm)} e só pode ser '
+        'usado uma vez.',
     inicial: mensagemLinkCliente(
       os,
       finalidade: finalidade,
@@ -222,7 +162,8 @@ Future<void> _abrirWhatsApp(
 Future<_OpcaoEnvio?> _escolherOpcao(
   BuildContext context, {
   required bool temTelefone,
-  required bool podeEnviarLink,
+  required List<FinalidadeLink> finalidades,
+  required String legendaDoLink,
 }) {
   return showModalBottomSheet<_OpcaoEnvio>(
     context: context,
@@ -252,21 +193,10 @@ Future<_OpcaoEnvio?> _escolherOpcao(
                 onTap: () => Navigator.of(context).pop(_OpcaoEnvio.whatsapp),
               ),
               ListTile(
-                leading: const Icon(Icons.attach_file_rounded),
-                title: const Text('WhatsApp com o PDF'),
-                subtitle: const Text('A mensagem e o PDF juntos'),
-                onTap: () =>
-                    Navigator.of(context).pop(_OpcaoEnvio.whatsappComPdf),
-              ),
-              ListTile(
-                leading: const Icon(Icons.draw_outlined),
-                title: const Text('Link para o cliente assinar'),
-                subtitle: Text(
-                  podeEnviarLink
-                      ? 'Aprovar o orçamento ou assinar pelo celular'
-                      : 'Não há nada para assinar nesta etapa',
-                ),
-                enabled: podeEnviarLink,
+                leading: const Icon(Icons.link_rounded),
+                title: const Text('Mensagem com link para o cliente'),
+                subtitle: Text(legendaDoLink),
+                enabled: finalidades.isNotEmpty,
                 onTap: () => Navigator.of(context).pop(_OpcaoEnvio.link),
               ),
               ListTile(
@@ -284,7 +214,7 @@ Future<_OpcaoEnvio?> _escolherOpcao(
   );
 }
 
-/// Quando há mais de uma coisa para assinar, pergunta qual.
+/// Quando há mais de uma coisa para o cliente fazer, pergunta qual.
 Future<FinalidadeLink?> _escolherFinalidade(
   BuildContext context,
   List<FinalidadeLink> finalidades,

@@ -50,6 +50,25 @@ List<MomentoAssinatura> momentosNoBalcao(OsDetalhe os) => [
     MomentoAssinatura.entrega,
 ];
 
+/// O que dá para pedir na mensagem com link. A retirada fica de fora: ela é
+/// confirmada na loja, com o cliente presente (ver [retiradaPendente]).
+List<FinalidadeLink> finalidadesDaMensagem(OsDetalhe os) => [
+  for (final finalidade in finalidadesDoLink(os))
+    if (finalidade != FinalidadeLink.assinarEntrega) finalidade,
+];
+
+/// Se o aparelho está pronto ou entregue e a retirada ainda não foi
+/// confirmada pelo cliente.
+bool retiradaPendente(OsDetalhe os) =>
+    momentosNoBalcao(os).contains(MomentoAssinatura.entrega);
+
+/// O que o cliente declara ao confirmar a retirada na tela da loja.
+String textoRetirada(OsDetalhe os, {required DateTime data}) =>
+    'Eu, ${os.cliente.nome}, declaro que retirei nesta data '
+    '(${dataHoraCompleta(data)}) o equipamento ${os.equipamento}, referente '
+    'à OS ${formatarNumeroOs(os.numero)}, e que ele foi conferido na minha '
+    'presença.';
+
 String tituloFinalidade(FinalidadeLink finalidade) => switch (finalidade) {
   FinalidadeLink.aprovarOrcamento => 'Aprovar o orçamento',
   FinalidadeLink.assinarEntrada => 'Assinar a entrada do aparelho',
@@ -75,8 +94,8 @@ String mensagemLinkCliente(
       'Para confirmar a entrada do $equipamento (OS $numero), assine por '
           'este link:',
     FinalidadeLink.assinarEntrega =>
-      'Para confirmar a retirada do $equipamento (OS $numero), assine por '
-          'este link:',
+      'Para confirmar a retirada do $equipamento (OS $numero), abra '
+          'este link aqui na loja:',
   };
 
   return [

@@ -143,7 +143,13 @@ void main() {
     final assinaturas = await _abrir(tester, _os(StatusOs.aguardandoAprovacao));
 
     await _tocar(tester, find.text('Enviar OS'));
-    await _tocar(tester, find.text('Link para o cliente assinar'));
+    expect(
+      find.text(
+        'O cliente aprova o orçamento ou confirma a entrada pelo celular',
+      ),
+      findsOneWidget,
+    );
+    await _tocar(tester, find.text('Mensagem com link para o cliente'));
     await _tocar(tester, find.text('Aprovar o orçamento'));
 
     expect(assinaturas.finalidadeCriada, FinalidadeLink.aprovarOrcamento);
@@ -154,27 +160,107 @@ void main() {
   testWidgets('Sem telefone, o link é copiado', (tester) async {
     final assinaturas = await _abrir(
       tester,
-      _os(StatusOs.entregue, telefone: null),
+      _os(StatusOs.emAndamento, telefone: null),
     );
 
     await _tocar(tester, find.text('Enviar OS'));
-    await _tocar(tester, find.text('Link para o cliente assinar'));
+    await _tocar(tester, find.text('Mensagem com link para o cliente'));
 
-    expect(assinaturas.finalidadeCriada, FinalidadeLink.assinarEntrega);
+    expect(assinaturas.finalidadeCriada, FinalidadeLink.assinarEntrada);
     expect(
       find.text('Link copiado. Cole na conversa com o cliente.'),
       findsOneWidget,
     );
   });
 
-  testWidgets('OS cancelada não tem link para assinar', (tester) async {
+  testWidgets('OS cancelada não tem link para o cliente', (tester) async {
     await _abrir(tester, _os(StatusOs.cancelada));
     await _tocar(tester, find.text('Enviar OS'));
 
     final opcao = tester.widget<ListTile>(
-      find.widgetWithText(ListTile, 'Link para o cliente assinar'),
+      find.widgetWithText(ListTile, 'Mensagem com link para o cliente'),
     );
     expect(opcao.enabled, isFalse);
+    expect(find.text('Nada para o cliente confirmar nesta OS'), findsOneWidget);
+  });
+
+  testWidgets('Pronta, a mensagem com link não pede a retirada', (
+    tester,
+  ) async {
+    await _abrir(tester, _os(StatusOs.pronta));
+    await _tocar(tester, find.text('Enviar OS'));
+
+    final opcao = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Mensagem com link para o cliente'),
+    );
+    expect(opcao.enabled, isFalse);
+    expect(
+      find.text('A retirada é confirmada na loja, com o cliente presente'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('A retirada é confirmada com o cliente assinando na tela', (
+    tester,
+  ) async {
+    final assinaturas = await _abrir(tester, _os(StatusOs.pronta));
+
+    await _tocar(tester, find.text('Confirmar retirada'));
+    await _tocar(tester, find.text('Assinar nesta tela'));
+    expect(find.textContaining('declaro que retirei'), findsOneWidget);
+    await _assinar(tester);
+    await _tocar(tester, find.byType(Checkbox));
+    await _tocar(tester, find.text('Confirmar assinatura'));
+
+    final balcao = assinaturas.balcao!;
+    expect(balcao.momento, MomentoAssinatura.entrega);
+    expect(balcao.nome, 'Marina Costa');
+    expect(find.text('Retirada confirmada.'), findsOneWidget);
+  });
+
+  testWidgets('A retirada pelo celular do cliente gera o link na hora', (
+    tester,
+  ) async {
+    final assinaturas = await _abrir(tester, _os(StatusOs.pronta));
+
+    await _tocar(tester, find.text('Confirmar retirada'));
+    await _tocar(tester, find.text('Confirmar no celular do cliente'));
+
+    expect(assinaturas.finalidadeCriada, FinalidadeLink.assinarEntrega);
+    expect(find.text('Link para Marina'), findsOneWidget);
+    expect(find.textContaining('aqui na loja'), findsOneWidget);
+  });
+
+  testWidgets('Ao marcar como concluída, o app pede a retirada', (
+    tester,
+  ) async {
+    await _abrir(tester, _os(StatusOs.pronta));
+
+    await _tocar(tester, find.text('Mudar status'));
+    await _tocar(tester, find.widgetWithText(ListTile, 'Concluída'));
+
+    expect(find.text('Assinar nesta tela'), findsOneWidget);
+    expect(find.text('Confirmar no celular do cliente'), findsOneWidget);
+  });
+
+  testWidgets('Com a retirada confirmada, o botão some', (tester) async {
+    await _abrir(
+      tester,
+      _os(
+        StatusOs.entregue,
+        assinaturas: [
+          AssinaturaOs(
+            momento: MomentoAssinatura.entrega,
+            nome: 'Marina Costa',
+            tracos: 'M10 20 L30 40 L50 45',
+            origem: 'balcao',
+            assinadoEm: DateTime(2026, 11, 8, 15, 0),
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('Confirmar retirada'), findsNothing);
   });
 
   testWidgets('O detalhe mostra quem aprovou e por onde', (tester) async {
