@@ -12,6 +12,7 @@ import '../../../core/widgets/lista_formulario.dart';
 import '../../../core/widgets/margem_aviso.dart';
 import '../../organizacao/data/estado_organizacao.dart';
 import '../data/ordens_servico_repository.dart';
+import '../domain/assinatura_os.dart';
 import '../domain/campo_laudo.dart';
 import '../domain/falha_os.dart';
 import '../domain/formatos_os.dart';
@@ -131,10 +132,14 @@ class _Detalhe extends ConsumerWidget {
     WidgetRef ref, {
     required bool ehAdmin,
   }) async {
+    // Sem a aprovação do orçamento registrada pelo link, começar o serviço
+    // pede como o cliente aprovou (fica no histórico, como prova).
+    final semAprovacao = !jaAssinou(os, MomentoAssinatura.aprovacao);
     final novo = await escolherStatus(
       context,
       atual: os.status,
       podeReabrir: ehAdmin,
+      pedeMotivoAoIniciar: semAprovacao,
     );
     if (novo == null || !context.mounted) return;
 
@@ -150,6 +155,21 @@ class _Detalhe extends ConsumerWidget {
         minLinhas: 2,
         maximoCaracteres: 500,
         textoConfirmar: reabrindo ? 'Reabrir' : 'Confirmar cancelamento',
+        textoDesistir: 'Voltar',
+      );
+      if (motivo == null || !context.mounted) return;
+    } else if (novo == StatusOs.emAndamento && semAprovacao) {
+      motivo = await pedirTexto(
+        context,
+        titulo: 'Começar sem aprovação pelo link',
+        rotulo: 'Como o cliente aprovou?',
+        ajuda:
+            'Ex.: aprovou no balcão, por telefone, garantia sem custo. '
+            'Fica registrado no histórico da OS.',
+        obrigatorio: true,
+        minLinhas: 2,
+        maximoCaracteres: 500,
+        textoConfirmar: 'Começar serviço',
         textoDesistir: 'Voltar',
       );
       if (motivo == null || !context.mounted) return;

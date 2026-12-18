@@ -70,9 +70,29 @@ void main() {
     expect(_naFolha('Em andamento'), findsOneWidget);
     expect(_naFolha('Pronta p/ retirar'), findsNothing);
 
+    expect(
+      _naFolha('Sem aprovação pelo link: pede como o cliente aprovou'),
+      findsOneWidget,
+    );
     await tester.tap(_naFolha('Em andamento'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Começar sem aprovação pelo link'), findsOneWidget);
+    await tester.tap(find.text('Começar serviço'));
+    await tester.pumpAndSettle();
+    expect(repositorio.statusAlterado, isNull);
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      ),
+      'Aprovou no balcão',
+    );
+    await tester.tap(find.text('Começar serviço'));
+    await tester.pumpAndSettle();
+
     expect(repositorio.statusAlterado, StatusOs.emAndamento);
+    expect(repositorio.motivo, 'Aprovou no balcão');
   });
 }
