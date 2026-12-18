@@ -36,7 +36,7 @@ select is(
 );
 
 select lives_ok(
-  $$ select public.alterar_status_os('d2d2d2d2-d2d2-d2d2-d2d2-d2d2d2d2d2d2', 'em_andamento') $$,
+  $$ select public.alterar_status_os('d2d2d2d2-d2d2-d2d2-d2d2-d2d2d2d2d2d2', 'em_andamento', 'Aprovado no balcão') $$,
   'aberta → em_andamento, sem passar por em_analise'
 );
 

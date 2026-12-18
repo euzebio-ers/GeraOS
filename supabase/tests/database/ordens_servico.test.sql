@@ -99,7 +99,7 @@ select lives_ok(
 );
 
 select lives_ok(
-  $$ select public.alterar_status_os('dddddddd-dddd-dddd-dddd-dddddddddddd', 'em_andamento') $$,
+  $$ select public.alterar_status_os('dddddddd-dddd-dddd-dddd-dddddddddddd', 'em_andamento', 'Aprovado no balcão') $$,
   'em_analise → em_andamento'
 );
 

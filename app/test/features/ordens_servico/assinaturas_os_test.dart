@@ -296,6 +296,21 @@ void main() {
     expect(find.text('Confirmar retirada'), findsNothing);
   });
 
+  testWidgets('Com a aprovação pelo link, o serviço começa sem pedir motivo', (
+    tester,
+  ) async {
+    await _abrir(
+      tester,
+      _os(StatusOs.aguardandoAprovacao, assinaturas: [_aprovadaPeloLink]),
+    );
+
+    await _tocar(tester, find.text('Mudar status'));
+    await _tocar(tester, find.widgetWithText(ListTile, 'Em andamento'));
+
+    expect(find.text('Começar sem aprovação pelo link'), findsNothing);
+    expect(find.text('Status alterado para Em andamento.'), findsOneWidget);
+  });
+
   testWidgets('O detalhe mostra quem aprovou e por onde', (tester) async {
     await _abrir(
       tester,
