@@ -8,14 +8,21 @@ import '../../../core/config/ambiente.dart';
 import '../../../core/formatting/telefone.dart';
 import '../../../core/router/rotas.dart';
 import '../../link_cliente/domain/link_cliente.dart';
+import '../../organizacao/data/estado_organizacao.dart';
+import '../../organizacao/data/minha_assinatura_repository.dart';
+import '../../organizacao/data/organizacao_repository.dart';
+import '../../organizacao/domain/dados_empresa.dart';
 import '../data/assinaturas_repository.dart';
 import '../domain/falha_os.dart';
 import '../domain/mensagem_os.dart';
 import '../domain/os_detalhe.dart';
 import '../domain/regras_assinatura.dart';
+import '../pdf/compartilhar_pdf.dart';
+import '../pdf/gerar_pdf_os.dart';
+import '../pdf/tipo_documento_os.dart';
 import 'widgets/dialogo_texto.dart';
 
-enum _OpcaoEnvio { whatsapp, link, pdf }
+enum _OpcaoEnvio { whatsapp, whatsappComPdf, link, pdf }
 
 /// O botão "Enviar OS": pergunta como enviar e segue com a opção escolhida.
 Future<void> enviarOs(
@@ -35,6 +42,8 @@ Future<void> enviarOs(
   switch (opcao) {
     case _OpcaoEnvio.pdf:
       context.push(Rotas.pdfOs(os.id));
+    case _OpcaoEnvio.whatsappComPdf:
+      await _enviarComPdf(context, os: os, empresa: empresa);
     case _OpcaoEnvio.link:
       await _enviarLink(
         context,
@@ -57,6 +66,81 @@ Future<void> enviarOs(
       if (texto == null || telefone == null || !context.mounted) return;
       await _abrirWhatsApp(ScaffoldMessenger.of(context), telefone, texto);
   }
+}
+
+/// A mensagem e o PDF juntos: abre a lista de compartilhamento do aparelho,
+/// onde a pessoa escolhe o WhatsApp. Sem essa lista (no computador), baixa
+/// o PDF e abre a conversa com a mensagem, para anexar o arquivo.
+Future<void> _enviarComPdf(
+  BuildContext context, {
+  required OsDetalhe os,
+  required String empresa,
+}) async {
+  final telefone = os.cliente.telefone;
+  final texto = await pedirTexto(
+    context,
+    titulo: 'Mensagem para ${primeiroNome(os.cliente.nome)}',
+    rotulo: 'Mensagem',
+    ajuda: 'O PDF vai junto. Na lista que abrir, escolha o WhatsApp.',
+    inicial: mensagemWhatsApp(os, empresa: empresa),
+    obrigatorio: true,
+    minLinhas: 6,
+    maximoCaracteres: 1000,
+    textoConfirmar: 'Enviar com o PDF',
+  );
+  if (texto == null || !context.mounted) return;
+
+  final mensagens = ScaffoldMessenger.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final Uint8List bytes;
+  try {
+    bytes = await _gerarPdf(container, os, empresa: empresa);
+  } on Exception {
+    mensagens.showSnackBar(
+      const SnackBar(
+        content: Text('Não foi possível gerar o PDF. Tente de novo.'),
+      ),
+    );
+    return;
+  }
+
+  final compartilhou = await compartilharPdf(
+    bytes,
+    nomeArquivo: TipoDocumentoOs.daOs(os).nomeArquivo(os.numero),
+    texto: texto,
+  );
+  if (compartilhou || telefone == null) return;
+
+  mensagens.showSnackBar(
+    const SnackBar(
+      content: Text('O PDF foi baixado. Anexe o arquivo na conversa.'),
+    ),
+  );
+  await _abrirWhatsApp(mensagens, telefone, texto);
+}
+
+/// O mesmo PDF da tela "PDF da OS": dados da empresa e a assinatura de
+/// quem está enviando.
+Future<Uint8List> _gerarPdf(
+  ProviderContainer container,
+  OsDetalhe os, {
+  required String empresa,
+}) async {
+  final membro = container.read(membroAtualProvider);
+  final dados = membro == null
+      ? DadosEmpresa(nome: empresa)
+      : await container
+            .read(organizacaoRepositoryProvider)
+            .buscarDadosEmpresa(membro.organizacaoId);
+  final assinatura = await container
+      .read(minhaAssinaturaRepositoryProvider)
+      .buscar();
+  return gerarPdfOs(
+    os: os,
+    empresa: dados,
+    assinaturaEquipe: assinatura,
+    nomeResponsavel: membro?.nome,
+  );
 }
 
 /// Cria o link de uso único e manda pelo WhatsApp. Sem telefone
@@ -166,6 +250,13 @@ Future<_OpcaoEnvio?> _escolherOpcao(
                 ),
                 enabled: temTelefone,
                 onTap: () => Navigator.of(context).pop(_OpcaoEnvio.whatsapp),
+              ),
+              ListTile(
+                leading: const Icon(Icons.attach_file_rounded),
+                title: const Text('WhatsApp com o PDF'),
+                subtitle: const Text('A mensagem e o PDF juntos'),
+                onTap: () =>
+                    Navigator.of(context).pop(_OpcaoEnvio.whatsappComPdf),
               ),
               ListTile(
                 leading: const Icon(Icons.draw_outlined),

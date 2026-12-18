@@ -106,6 +106,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
   bool get _ehAprovacao =>
       widget.link.finalidade == FinalidadeLink.aprovarOrcamento;
 
+  /// Com o termo assinado no balcão, o cliente só confirma, sem desenhar.
+  bool get _comTermo => widget.link.temTermo;
+
   @override
   void dispose() {
     _nome.dispose();
@@ -134,7 +137,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
 
     if (aprovado) {
       if (!_formKey.currentState!.validate()) return;
-      if (_assinatura.vazio) {
+      if (!_comTermo && _assinatura.vazio) {
         setState(() => _erro = 'Assine no quadro antes de confirmar.');
         return;
       }
@@ -168,7 +171,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
           .responder(
             widget.token,
             nome: _nome.text.trim(),
-            tracos: aprovado ? _assinatura.comoTexto : null,
+            tracos: aprovado && !_comTermo ? _assinatura.comoTexto : null,
             aprovado: _ehAprovacao ? aprovado : null,
             observacao: observacao,
           );
@@ -262,17 +265,21 @@ class _FormularioState extends ConsumerState<_Formulario> {
             enabled: !_enviando,
           ),
           const SizedBox(height: 16),
-          Text('Sua assinatura', style: tema.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          QuadroAssinatura(controle: _assinatura),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _enviando ? null : _assinatura.limpar,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Limpar'),
+          if (_comTermo)
+            _AvisoTermo(assinadoEm: widget.link.termoAssinadoEm)
+          else ...[
+            Text('Sua assinatura', style: tema.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            QuadroAssinatura(controle: _assinatura),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _enviando ? null : _assinatura.limpar,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Limpar'),
+              ),
             ),
-          ),
+          ],
           CheckboxListTile(
             value: _concordo,
             onChanged: _enviando
@@ -298,7 +305,11 @@ class _FormularioState extends ConsumerState<_Formulario> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(_ehAprovacao ? 'Aprovar e assinar' : 'Assinar'),
+                : Text(
+                    _comTermo
+                        ? (_ehAprovacao ? 'Aprovar orçamento' : 'Confirmar')
+                        : (_ehAprovacao ? 'Aprovar e assinar' : 'Assinar'),
+                  ),
           ),
           if (_ehAprovacao) ...[
             const SizedBox(height: 8),
@@ -320,6 +331,43 @@ class _FormularioState extends ConsumerState<_Formulario> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Avisa que vale a assinatura do termo, feita no balcão.
+class _AvisoTermo extends StatelessWidget {
+  const _AvisoTermo({this.assinadoEm});
+
+  final DateTime? assinadoEm;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final data = assinadoEm;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: tema.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.verified_outlined, color: tema.colorScheme.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Vale a sua assinatura do termo de responsabilidade'
+                '${data == null ? '' : ', de ${dataCompleta(data)}'}. '
+                'Não é preciso assinar de novo.',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

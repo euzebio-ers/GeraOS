@@ -604,6 +604,29 @@ class AssinaturasRepositoryFalso implements AssinaturasRepository {
   /// O que a última assinatura no balcão recebeu.
   ({MomentoAssinatura momento, String nome, String tracos})? balcao;
 
+  /// O último termo de responsabilidade assinado.
+  ({String clienteId, String nome, String tracos, String texto, int versao})?
+  termo;
+
+  @override
+  Future<void> assinarTermo(
+    String clienteId, {
+    required String nome,
+    required String tracos,
+    required String texto,
+    required int versao,
+  }) async {
+    final erro = falha;
+    if (erro != null) throw erro;
+    termo = (
+      clienteId: clienteId,
+      nome: nome,
+      tracos: tracos,
+      texto: texto,
+      versao: versao,
+    );
+  }
+
   @override
   Future<LinkCriado> criarLink(String osId, FinalidadeLink finalidade) async {
     final erro = falha;

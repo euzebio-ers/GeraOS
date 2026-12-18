@@ -20,6 +20,7 @@ class AssinaturaOs {
     this.aprovado,
     this.tracos,
     this.observacao,
+    this.porTermo = false,
   });
 
   factory AssinaturaOs.deJson(Map<String, dynamic> json) => AssinaturaOs(
@@ -30,6 +31,7 @@ class AssinaturaOs {
     observacao: json['observacao'] as String?,
     origem: json['origem'] as String,
     assinadoEm: DateTime.parse(json['assinado_em'] as String),
+    porTermo: json['por_termo'] as bool? ?? false,
   );
 
   final MomentoAssinatura momento;
@@ -49,6 +51,9 @@ class AssinaturaOs {
   /// "balcao" ou "link".
   final String origem;
   final DateTime assinadoEm;
+
+  /// Respondeu pelo link sem desenhar, valendo o termo de responsabilidade.
+  final bool porTermo;
 
   bool get peloLink => origem == 'link';
 

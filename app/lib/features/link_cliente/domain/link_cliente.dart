@@ -122,6 +122,8 @@ class LinkCliente {
     required this.empresaNome,
     this.empresaTelefone,
     this.documento,
+    this.temTermo = false,
+    this.termoAssinadoEm,
   });
 
   factory LinkCliente.deJson(Map<String, dynamic> json) {
@@ -136,6 +138,10 @@ class LinkCliente {
       documento: documento is Map<String, dynamic>
           ? DocumentoOs.deJson(documento)
           : null,
+      temTermo: json['tem_termo'] as bool? ?? false,
+      termoAssinadoEm: json['termo_assinado_em'] == null
+          ? null
+          : DateTime.parse(json['termo_assinado_em'] as String),
     );
   }
 
@@ -145,4 +151,8 @@ class LinkCliente {
   final String empresaNome;
   final String? empresaTelefone;
   final DocumentoOs? documento;
+
+  /// O cliente já assinou o termo de responsabilidade: responde sem desenhar.
+  final bool temTermo;
+  final DateTime? termoAssinadoEm;
 }
