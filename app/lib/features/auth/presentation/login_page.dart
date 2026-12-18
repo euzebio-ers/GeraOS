@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/rotas.dart';
 import '../../../core/validation/validadores.dart';
+import '../../../core/widgets/logo_geraos.dart';
 import '../data/auth_repository.dart';
 import '../domain/falha_autenticacao.dart';
 
@@ -77,6 +78,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const Center(
+                        child: LogoGeraOS(tamanho: 72, animado: true),
+                      ),
+                      const SizedBox(height: 16),
                       Text(
                         'GeraOS',
                         style: tema.textTheme.headlineMedium,

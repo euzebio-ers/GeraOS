@@ -5,6 +5,7 @@ import '../layout/larguras.dart';
 import '../router/rotas.dart';
 import '../theme/cores_geraos.dart';
 import 'atalhos_teclado.dart';
+import 'logo_geraos.dart';
 
 /// Estrutura comum às abas. No celular, barra embaixo com o microfone no
 /// centro; em telas largas, menu lateral com o botão de gravar no topo.
@@ -230,12 +231,19 @@ class _TopoDoMenu extends StatelessWidget {
                     horizontal: 4,
                     vertical: 2,
                   ),
-                  child: Text(
-                    'GeraOS',
-                    style: tema.textTheme.titleLarge?.copyWith(
-                      color: tema.colorScheme.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const LogoGeraOS(tamanho: 28),
+                      const SizedBox(width: 10),
+                      Text(
+                        'GeraOS',
+                        style: tema.textTheme.titleLarge?.copyWith(
+                          color: tema.colorScheme.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
