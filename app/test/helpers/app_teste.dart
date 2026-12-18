@@ -549,7 +549,14 @@ class LinkClienteRepositoryFalso implements LinkClienteRepository {
   FalhaLinkCliente? falha;
 
   /// O que `responder` recebeu por último.
-  ({String nome, String? tracos, bool? aprovado, String? observacao})? resposta;
+  ({
+    String nome,
+    String? tracos,
+    bool? aprovado,
+    String? observacao,
+    String? termoTexto,
+  })?
+  resposta;
 
   @override
   Future<LinkCliente?> ver(String token) async => link;
@@ -561,6 +568,8 @@ class LinkClienteRepositoryFalso implements LinkClienteRepository {
     String? tracos,
     bool? aprovado,
     String? observacao,
+    String? termoTexto,
+    int? termoVersao,
   }) async {
     final erro = falha;
     if (erro != null) throw erro;
@@ -569,6 +578,7 @@ class LinkClienteRepositoryFalso implements LinkClienteRepository {
       tracos: tracos,
       aprovado: aprovado,
       observacao: observacao,
+      termoTexto: termoTexto,
     );
   }
 }

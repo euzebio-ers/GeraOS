@@ -6,8 +6,10 @@ import '../../../core/formatting/moeda.dart';
 import '../../../core/validation/validadores.dart';
 import '../../../core/widgets/quadro_assinatura.dart';
 import '../../ordens_servico/domain/formatos_os.dart';
+import '../../ordens_servico/domain/termo_responsabilidade.dart';
 import '../../ordens_servico/pdf/tipo_documento_os.dart';
 import '../../ordens_servico/presentation/widgets/dialogo_texto.dart';
+import '../../organizacao/domain/dados_empresa.dart';
 import '../data/link_cliente_repository.dart';
 import '../domain/link_cliente.dart';
 
@@ -99,6 +101,9 @@ class _FormularioState extends ConsumerState<_Formulario> {
   final _assinatura = ControleAssinatura();
 
   bool _concordo = false;
+
+  /// O cliente sem termo pode aceitá-lo aqui, com a mesma assinatura.
+  bool _aceitaTermo = false;
   bool _enviando = false;
   String? _erro;
   _Resposta? _resposta;
@@ -108,6 +113,20 @@ class _FormularioState extends ConsumerState<_Formulario> {
 
   /// Com o termo assinado no balcão, o cliente só confirma, sem desenhar.
   bool get _comTermo => widget.link.temTermo;
+
+  /// O termo exato que o cliente lê aqui. É o mesmo texto que o banco
+  /// guarda, com o hash, se ele aceitar.
+  late final String _textoTermo = textoTermo(
+    empresa: DadosEmpresa(
+      nome: widget.link.empresaNome,
+      documento: widget.link.empresaDocumento,
+      telefone: widget.link.empresaTelefone,
+      endereco: widget.link.empresaEndereco,
+    ),
+    cliente: widget.documento.cliente,
+    telefone: widget.link.clienteTelefone,
+    data: DateTime.now(),
+  );
 
   @override
   void dispose() {
@@ -174,6 +193,12 @@ class _FormularioState extends ConsumerState<_Formulario> {
             tracos: aprovado && !_comTermo ? _assinatura.comoTexto : null,
             aprovado: _ehAprovacao ? aprovado : null,
             observacao: observacao,
+            termoTexto: aprovado && !_comTermo && _aceitaTermo
+                ? _textoTermo
+                : null,
+            termoVersao: aprovado && !_comTermo && _aceitaTermo
+                ? versaoTermo
+                : null,
           );
       if (!mounted) return;
       setState(() {
@@ -256,6 +281,17 @@ class _FormularioState extends ConsumerState<_Formulario> {
               child: Text(_declaracao),
             ),
           ),
+          if (!_comTermo) ...[
+            const SizedBox(height: 24),
+            _OfertaTermo(
+              empresa: empresa,
+              texto: _textoTermo,
+              aceito: _aceitaTermo,
+              aoMudar: _enviando
+                  ? null
+                  : (valor) => setState(() => _aceitaTermo = valor),
+            ),
+          ],
           const SizedBox(height: 24),
           TextFormField(
             controller: _nome,
@@ -269,6 +305,13 @@ class _FormularioState extends ConsumerState<_Formulario> {
             _AvisoTermo(assinadoEm: widget.link.termoAssinadoEm)
           else ...[
             Text('Sua assinatura', style: tema.textTheme.titleSmall),
+            if (_aceitaTermo)
+              Text(
+                'Vale para esta resposta e para o termo.',
+                style: tema.textTheme.bodySmall?.copyWith(
+                  color: tema.colorScheme.onSurfaceVariant,
+                ),
+              ),
             const SizedBox(height: 8),
             QuadroAssinatura(controle: _assinatura),
             Align(
@@ -331,6 +374,80 @@ class _FormularioState extends ConsumerState<_Formulario> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Para o cliente que ainda não tem o termo: o resumo, o texto completo e
+/// o aceite, que é opcional.
+class _OfertaTermo extends StatelessWidget {
+  const _OfertaTermo({
+    required this.empresa,
+    required this.texto,
+    required this.aceito,
+    required this.aoMudar,
+  });
+
+  final String empresa;
+  final String texto;
+  final bool aceito;
+  final ValueChanged<bool>? aoMudar;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final secundario = tema.textTheme.bodyMedium?.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+    );
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: tema.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Termo de responsabilidade', style: tema.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(
+              'Aceite uma vez e pronto: as próximas aprovações e confirmações '
+              'da $empresa são feitas só com um toque, sem assinar de novo.',
+              style: secundario,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Resumo: o backup dos dados é seu · o serviço só é feito com o '
+              'orçamento aprovado · a retirada é em até 15 dias · seus dados '
+              'seguem a LGPD.',
+              style: secundario,
+            ),
+            Theme(
+              data: tema.copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                title: const Text('Ler o termo completo'),
+                children: [Text(texto)],
+              ),
+            ),
+            CheckboxListTile(
+              value: aceito,
+              onChanged: aoMudar == null
+                  ? null
+                  : (valor) => aoMudar!(valor ?? false),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text('Aceito o termo de responsabilidade'),
+              subtitle: const Text(
+                'Opcional. Vale para os próximos atendimentos.',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
