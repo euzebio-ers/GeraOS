@@ -183,6 +183,13 @@ Future<Uint8List> gerarPdfOs({
             _tabelaItens(os),
             pw.SizedBox(height: 8),
             _totais(os),
+            if (textoAprovacao(os) case final aprovacao?) ...[
+              pw.SizedBox(height: 6),
+              pw.Text(
+                aprovacao,
+                style: pw.TextStyle(fontSize: 8, color: _cinza),
+              ),
+            ],
           ],
         ]),
         ..._secao('Garantia', [
@@ -447,10 +454,24 @@ AssinaturaOs? assinaturaDoDocumento(OsDetalhe os, TipoDocumentoOs tipo) {
   };
   if (momento == null) return null;
 
-  final assinaturas = os.assinaturas.where(
-    (a) => a.momento == momento && a.tracos != null,
-  );
+  final assinaturas = os.assinaturas.where((a) => a.momento == momento);
   return assinaturas.isEmpty ? null : assinaturas.last;
+}
+
+/// A linha que registra a aprovação do orçamento, ou `null` se não houve.
+String? textoAprovacao(OsDetalhe os) {
+  final aprovacoes = os.assinaturas.where(
+    (a) => a.momento == MomentoAssinatura.aprovacao && a.aprovado == true,
+  );
+  if (aprovacoes.isEmpty) return null;
+  final aprovacao = aprovacoes.last;
+  final como = aprovacao.porTermo
+      ? 'pelo link, com aceite eletrônico (termo de responsabilidade)'
+      : aprovacao.peloLink
+      ? 'pelo link'
+      : 'no balcão';
+  return 'Orçamento aprovado por ${aprovacao.nome} em '
+      '${dataHoraCompleta(aprovacao.assinadoEm)}, $como.';
 }
 
 /// Os traços salvos ("M10 20 L30 40 ...") como um SVG que o PDF desenha,
@@ -470,6 +491,23 @@ pw.Widget _assinaturas(
   String? nomeResponsavel,
 }) {
   final doCliente = assinaturaDoDocumento(os, tipo);
+  final cliente = os.cliente;
+  final termoEm = cliente.termoAssinadoEm;
+  // Sem desenho no momento, vale o desenho do termo, identificado como tal.
+  final tracosTermo = tipo == TipoDocumentoOs.cancelada || termoEm == null
+      ? null
+      : cliente.termoAssinatura;
+  final tracosCliente = doCliente?.tracos ?? tracosTermo;
+  final detalheCliente = [
+    if (doCliente != null)
+      doCliente.porTermo
+          ? 'Confirmado pelo link em '
+                '${dataHoraCompleta(doCliente.assinadoEm)}'
+          : 'Assinado ${doCliente.peloLink ? 'pelo link' : 'no balcão'}'
+                ' em ${dataHoraCompleta(doCliente.assinadoEm)}',
+    if (doCliente?.tracos == null && tracosTermo != null)
+      'Assinatura do termo de responsabilidade de ${dataCompleta(termoEm!)}',
+  ].join(' · ');
   final entregue = os.entregueEm;
   final String data;
   if (doCliente != null) {
@@ -502,12 +540,9 @@ pw.Widget _assinaturas(
           pw.Expanded(
             child: _assinatura(
               'Assinatura do cliente',
-              doCliente?.nome ?? os.cliente.nome,
-              tracos: doCliente?.tracos,
-              detalhe: doCliente == null
-                  ? null
-                  : 'Assinado ${doCliente.peloLink ? 'pelo link' : 'no balcão'}'
-                        ' em ${dataHoraCompleta(doCliente.assinadoEm)}',
+              doCliente?.nome ?? cliente.termoNome ?? cliente.nome,
+              tracos: tracosCliente,
+              detalhe: detalheCliente.isEmpty ? null : detalheCliente,
             ),
           ),
           pw.SizedBox(width: 32),

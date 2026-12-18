@@ -76,6 +76,9 @@ class ClienteDaOs {
     this.telefone,
     this.email,
     this.quantidadeOs = 0,
+    this.termoNome,
+    this.termoAssinatura,
+    this.termoAssinadoEm,
   });
 
   factory ClienteDaOs.deJson(Map<String, dynamic> json) => ClienteDaOs(
@@ -84,6 +87,11 @@ class ClienteDaOs {
     telefone: json['telefone'] as String?,
     email: json['email'] as String?,
     quantidadeOs: (json['quantidade_os'] as num?)?.toInt() ?? 0,
+    termoNome: json['termo_nome'] as String?,
+    termoAssinatura: json['termo_assinatura'] as String?,
+    termoAssinadoEm: json['termo_assinado_em'] == null
+        ? null
+        : DateTime.parse(json['termo_assinado_em'] as String),
   );
 
   final String id;
@@ -91,6 +99,13 @@ class ClienteDaOs {
   final String? telefone;
   final String? email;
   final int quantidadeOs;
+
+  /// O termo de responsabilidade: quem assinou, o desenho e quando.
+  final String? termoNome;
+  final String? termoAssinatura;
+  final DateTime? termoAssinadoEm;
+
+  bool get temTermo => termoAssinadoEm != null;
 }
 
 /// A OS completa, como vem da função `detalhe_os`.

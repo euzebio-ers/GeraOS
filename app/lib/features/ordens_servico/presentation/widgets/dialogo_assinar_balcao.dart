@@ -2,30 +2,39 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/validation/validadores.dart';
 import '../../../../core/widgets/quadro_assinatura.dart';
-import '../../domain/assinatura_os.dart';
-import '../../pdf/tipo_documento_os.dart';
 
 /// O nome e o desenho que o cliente deixou no balcão.
 typedef AssinaturaColetada = ({String nome, String tracos});
 
-/// Tela cheia em que o cliente assina no celular ou tablet da loja.
+/// Tela cheia em que o cliente lê [texto] e assina no celular ou tablet da
+/// loja. Usada para o termo de responsabilidade.
 Future<AssinaturaColetada?> pedirAssinaturaNoBalcao(
   BuildContext context, {
-  required MomentoAssinatura momento,
+  required String titulo,
+  required String texto,
   required String nomeCliente,
 }) {
   return showDialog<AssinaturaColetada>(
     context: context,
     builder: (context) => Dialog.fullscreen(
-      child: _AssinarNoBalcao(momento: momento, nomeCliente: nomeCliente),
+      child: _AssinarNoBalcao(
+        titulo: titulo,
+        texto: texto,
+        nomeCliente: nomeCliente,
+      ),
     ),
   );
 }
 
 class _AssinarNoBalcao extends StatefulWidget {
-  const _AssinarNoBalcao({required this.momento, required this.nomeCliente});
+  const _AssinarNoBalcao({
+    required this.titulo,
+    required this.texto,
+    required this.nomeCliente,
+  });
 
-  final MomentoAssinatura momento;
+  final String titulo;
+  final String texto;
   final String nomeCliente;
 
   @override
@@ -39,8 +48,6 @@ class _AssinarNoBalcaoState extends State<_AssinarNoBalcao> {
 
   bool _concordo = false;
   String? _erro;
-
-  bool get _entrada => widget.momento == MomentoAssinatura.entrada;
 
   @override
   void dispose() {
@@ -66,78 +73,79 @@ class _AssinarNoBalcaoState extends State<_AssinarNoBalcao> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final declaracao = _entrada
-        ? TipoDocumentoOs.comprovanteEntrada.declaracao
-        : TipoDocumentoOs.laudoEntrega.declaracao;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: const CloseButton(),
-        title: Text(
-          _entrada ? 'Assinatura da entrada' : 'Assinatura da entrega',
-        ),
-      ),
+      appBar: AppBar(leading: const CloseButton(), title: Text(widget.titulo)),
       body: Form(
         key: _formKey,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: tema.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tema.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(widget.texto),
+                    ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(declaracao),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: _nome,
+                    decoration: const InputDecoration(
+                      labelText: 'Nome de quem assina',
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                    validator: Validadores.nome,
                   ),
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _nome,
-                  decoration: const InputDecoration(
-                    labelText: 'Nome de quem assina',
+                  const SizedBox(height: 16),
+                  Text(
+                    'Assinatura do cliente',
+                    style: tema.textTheme.titleSmall,
                   ),
-                  textCapitalization: TextCapitalization.words,
-                  validator: Validadores.nome,
-                ),
-                const SizedBox(height: 16),
-                Text('Assinatura do cliente', style: tema.textTheme.titleSmall),
-                const SizedBox(height: 8),
-                QuadroAssinatura(controle: _assinatura),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: _assinatura.limpar,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Limpar'),
-                  ),
-                ),
-                CheckboxListTile(
-                  value: _concordo,
-                  onChanged: (valor) =>
-                      setState(() => _concordo = valor ?? false),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text('Li e concordo com a declaração acima'),
-                ),
-                if (_erro != null) ...[
                   const SizedBox(height: 8),
-                  Text(_erro!, style: TextStyle(color: tema.colorScheme.error)),
-                ],
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _confirmar,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
+                  QuadroAssinatura(controle: _assinatura),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: _assinatura.limpar,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('Limpar'),
+                    ),
                   ),
-                  child: const Text('Confirmar assinatura'),
-                ),
-              ],
+                  CheckboxListTile(
+                    value: _concordo,
+                    onChanged: (valor) =>
+                        setState(() => _concordo = valor ?? false),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: const Text('Li e concordo com o termo acima'),
+                  ),
+                  if (_erro != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _erro!,
+                      style: TextStyle(color: tema.colorScheme.error),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: _confirmar,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    child: const Text('Confirmar assinatura'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

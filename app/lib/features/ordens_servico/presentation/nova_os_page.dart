@@ -12,6 +12,7 @@ import '../../../core/theme/cores_geraos.dart';
 import '../../../core/validation/validadores.dart';
 import '../../../core/widgets/campo_autocompletar.dart';
 import '../../../core/widgets/lista_formulario.dart';
+import '../../../core/widgets/margem_aviso.dart';
 import '../../../core/widgets/avatar_iniciais.dart';
 import '../../clientes/data/clientes_repository.dart';
 import '../../clientes/domain/cliente_resumo.dart';
@@ -134,6 +135,7 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
     );
 
     final mensagens = ScaffoldMessenger.of(context);
+    final margem = margemDoAviso(context);
 
     try {
       final criada = await ref
@@ -144,6 +146,7 @@ class _NovaOsPageState extends ConsumerState<NovaOsPage> {
       mensagens.showSnackBar(
         SnackBar(
           content: Text('OS ${formatarNumeroOs(criada.numero)} criada.'),
+          margin: margem,
         ),
       );
       if (mounted) context.pushReplacement(Rotas.os(criada.id));

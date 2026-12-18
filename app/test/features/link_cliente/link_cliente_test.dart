@@ -10,7 +10,10 @@ import '../../helpers/app_teste.dart';
 LinkCliente _link({
   SituacaoLink situacao = SituacaoLink.valido,
   FinalidadeLink finalidade = FinalidadeLink.aprovarOrcamento,
+  bool temTermo = false,
 }) => LinkCliente(
+  temTermo: temTermo,
+  termoAssinadoEm: temTermo ? DateTime(2026, 12, 10) : null,
   situacao: situacao,
   finalidade: finalidade,
   expiraEm: DateTime(2026, 12, 14, 18, 0),
@@ -180,6 +183,25 @@ void main() {
 
     expect(repositorio.resposta!.aprovado, isNull);
     expect(find.text('Assinatura registrada'), findsOneWidget);
+  });
+
+  testWidgets('Com o termo assinado, o cliente aprova sem desenhar', (
+    tester,
+  ) async {
+    final repositorio = await _abrir(tester, _link(temTermo: true));
+
+    expect(find.byType(QuadroAssinatura), findsNothing);
+    expect(
+      find.textContaining('Não é preciso assinar de novo'),
+      findsOneWidget,
+    );
+    await _tocar(tester, find.byType(Checkbox));
+    await _tocar(tester, find.text('Aprovar orçamento'));
+
+    final resposta = repositorio.resposta!;
+    expect(resposta.aprovado, isTrue);
+    expect(resposta.tracos, isNull);
+    expect(find.text('Orçamento aprovado!'), findsOneWidget);
   });
 
   testWidgets('Link usado avisa e não mostra a OS', (tester) async {

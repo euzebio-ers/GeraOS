@@ -57,6 +57,27 @@ class AssinaturasRepository {
     );
   });
 
+  /// O cliente assina o termo de responsabilidade no balcão. [texto] é o
+  /// termo exato que ele leu; o banco guarda o texto e o hash dele.
+  Future<void> assinarTermo(
+    String clienteId, {
+    required String nome,
+    required String tracos,
+    required String texto,
+    required int versao,
+  }) => _executar(() async {
+    await _supabase.rpc(
+      'assinar_termo',
+      params: {
+        'p_cliente_id': clienteId,
+        'p_nome': nome,
+        'p_tracos': tracos,
+        'p_texto': texto,
+        'p_versao': versao,
+      },
+    );
+  });
+
   Future<T> _executar<T>(Future<T> Function() operacao) async {
     try {
       return await operacao();

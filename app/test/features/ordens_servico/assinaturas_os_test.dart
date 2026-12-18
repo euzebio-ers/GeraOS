@@ -14,6 +14,7 @@ OsDetalhe _os(
   StatusOs status, {
   String? telefone = '+5571992341180',
   List<AssinaturaOs> assinaturas = const [],
+  bool comTermo = false,
 }) => OsDetalhe(
   id: 'os-1',
   numero: 127,
@@ -22,7 +23,14 @@ OsDetalhe _os(
   descricaoProblema: 'Tela trincada.',
   valorTotal: 380,
   criadoEm: DateTime(2026, 11, 4, 11, 5),
-  cliente: ClienteDaOs(id: 'c1', nome: 'Marina Costa', telefone: telefone),
+  cliente: ClienteDaOs(
+    id: 'c1',
+    nome: 'Marina Costa',
+    telefone: telefone,
+    termoNome: comTermo ? 'Marina Costa' : null,
+    termoAssinatura: comTermo ? 'M10 20 L30 40 L50 45' : null,
+    termoAssinadoEm: comTermo ? DateTime(2026, 11, 4, 11, 10) : null,
+  ),
   itens: const [
     ItemOs(
       id: 'i1',
@@ -180,28 +188,47 @@ void main() {
     expect(find.byType(DesenhoAssinatura), findsOneWidget);
   });
 
-  testWidgets('Sem assinar no quadro, o balcão não confirma', (tester) async {
+  testWidgets('Sem assinar no quadro, o termo não é confirmado', (
+    tester,
+  ) async {
     final assinaturas = await _abrir(tester, _os(StatusOs.pronta));
 
-    await _tocar(tester, find.text('Assinar entrega no balcão'));
+    await _tocar(tester, find.text('Assinar termo de responsabilidade'));
     await _tocar(tester, find.text('Confirmar assinatura'));
 
     expect(find.text('Peça para o cliente assinar no quadro.'), findsOneWidget);
-    expect(assinaturas.balcao, isNull);
+    expect(assinaturas.termo, isNull);
   });
 
-  testWidgets('O cliente assina a entrega no balcão', (tester) async {
-    final assinaturas = await _abrir(tester, _os(StatusOs.pronta));
+  testWidgets('O cliente assina o termo de responsabilidade no balcão', (
+    tester,
+  ) async {
+    final assinaturas = await _abrir(tester, _os(StatusOs.aberta));
 
-    await _tocar(tester, find.text('Assinar entrega no balcão'));
+    await _tocar(tester, find.text('Assinar termo de responsabilidade'));
+    expect(find.textContaining('TERMO DE RESPONSABILIDADE'), findsOneWidget);
     await _assinar(tester);
     await _tocar(tester, find.byType(Checkbox));
     await _tocar(tester, find.text('Confirmar assinatura'));
 
-    final balcao = assinaturas.balcao!;
-    expect(balcao.momento, MomentoAssinatura.entrega);
-    expect(balcao.nome, 'Marina Costa');
-    expect(balcao.tracos, startsWith('M'));
-    expect(find.text('Assinatura registrada.'), findsOneWidget);
+    final termo = assinaturas.termo!;
+    expect(termo.clienteId, 'c1');
+    expect(termo.nome, 'Marina Costa');
+    expect(termo.tracos, startsWith('M'));
+    expect(termo.texto, contains('Marina Costa'));
+    expect(find.text('Termo assinado.'), findsOneWidget);
   });
+
+  testWidgets(
+    'Com o termo assinado, o detalhe mostra o termo e não pede outro',
+    (tester) async {
+      await _abrir(tester, _os(StatusOs.pronta, comTermo: true));
+
+      await tester.ensureVisible(
+        find.text('Termo de responsabilidade assinado'),
+      );
+      expect(find.text('Assinar termo de responsabilidade'), findsNothing);
+      expect(find.byType(DesenhoAssinatura), findsOneWidget);
+    },
+  );
 }
