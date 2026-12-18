@@ -11,7 +11,10 @@ import '../../data/ordens_servico_repository.dart';
 import '../../domain/assinatura_os.dart';
 import '../../domain/falha_os.dart';
 import '../../domain/os_detalhe.dart';
+import '../../domain/regras_assinatura.dart';
+import '../../domain/status_os.dart';
 import '../../domain/termo_responsabilidade.dart';
+import 'confirmar_retirada.dart';
 import 'dialogo_assinar_balcao.dart';
 
 /// O termo de responsabilidade do cliente e as respostas dele na OS.
@@ -105,6 +108,29 @@ class SecaoAssinaturas extends ConsumerWidget {
               onPressed: () => _assinarTermo(context, ref),
               icon: const Icon(Icons.draw_outlined),
               label: const Text('Assinar termo de responsabilidade'),
+            ),
+          ),
+        ],
+        if (retiradaPendente(os)) ...[
+          Text(
+            os.status == StatusOs.entregue
+                ? 'Falta confirmar a retirada do aparelho.'
+                : 'O aparelho está pronto. Confirme a retirada quando o '
+                      'cliente estiver na loja.',
+            style: tema.textTheme.bodyMedium?.copyWith(
+              color: tema.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 8),
+            child: FilledButton.icon(
+              onPressed: () => confirmarRetirada(
+                context,
+                os: os,
+                empresa: ref.read(membroAtualProvider)?.nomeOrganizacao ?? '',
+              ),
+              icon: const Icon(Icons.inventory_2_outlined),
+              label: const Text('Confirmar retirada'),
             ),
           ),
         ],

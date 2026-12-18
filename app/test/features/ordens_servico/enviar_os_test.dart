@@ -103,7 +103,8 @@ void main() {
     await abrirDetalhe(tester, _os(StatusOs.pronta));
 
     expect(find.text('PDF da OS'), findsOneWidget);
-    expect(find.text('WhatsApp com o PDF'), findsOneWidget);
+    expect(find.text('Mensagem com link para o cliente'), findsOneWidget);
+    expect(find.text('WhatsApp com o PDF'), findsNothing);
     await tester.tap(find.text('Mensagem no WhatsApp'));
     await tester.pumpAndSettle();
 
