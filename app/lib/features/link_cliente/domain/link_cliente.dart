@@ -121,6 +121,9 @@ class LinkCliente {
     required this.expiraEm,
     required this.empresaNome,
     this.empresaTelefone,
+    this.empresaDocumento,
+    this.empresaEndereco,
+    this.clienteTelefone,
     this.documento,
     this.temTermo = false,
     this.termoAssinadoEm,
@@ -135,6 +138,9 @@ class LinkCliente {
       expiraEm: DateTime.parse(json['expira_em'] as String),
       empresaNome: empresa['nome'] as String,
       empresaTelefone: empresa['telefone'] as String?,
+      empresaDocumento: empresa['documento'] as String?,
+      empresaEndereco: empresa['endereco'] as String?,
+      clienteTelefone: json['cliente_telefone'] as String?,
       documento: documento is Map<String, dynamic>
           ? DocumentoOs.deJson(documento)
           : null,
@@ -150,6 +156,13 @@ class LinkCliente {
   final DateTime expiraEm;
   final String empresaNome;
   final String? empresaTelefone;
+
+  /// CNPJ ou CPF e endereço da empresa: entram no texto do termo.
+  final String? empresaDocumento;
+  final String? empresaEndereco;
+
+  /// O telefone do cliente, que o termo cita. Só vem com o link válido.
+  final String? clienteTelefone;
   final DocumentoOs? documento;
 
   /// O cliente já assinou o termo de responsabilidade: responde sem desenhar.

@@ -75,6 +75,16 @@ Future<void> _assinar(WidgetTester tester) async {
   await tester.pump();
 }
 
+final _declaracao = find.widgetWithText(
+  CheckboxListTile,
+  'Li e concordo com a declaração acima',
+);
+
+final _termo = find.widgetWithText(
+  CheckboxListTile,
+  'Aceito o termo de responsabilidade',
+);
+
 Future<void> _tocar(WidgetTester tester, Finder alvo) async {
   await tester.ensureVisible(alvo);
   await tester.pumpAndSettle();
@@ -139,14 +149,60 @@ void main() {
     final repositorio = await _abrir(tester, _link());
 
     await _assinar(tester);
-    await _tocar(tester, find.byType(Checkbox));
+    await _tocar(tester, _declaracao);
     await _tocar(tester, find.text('Aprovar e assinar'));
 
     final resposta = repositorio.resposta!;
     expect(resposta.aprovado, isTrue);
     expect(resposta.nome, 'Paulo Sérgio Dias');
     expect(resposta.tracos, startsWith('M'));
+    expect(resposta.termoTexto, isNull);
     expect(find.text('Orçamento aprovado!'), findsOneWidget);
+  });
+
+  testWidgets('Sem termo, o link oferece o termo e mostra o texto inteiro', (
+    tester,
+  ) async {
+    await _abrir(tester, _link());
+
+    expect(find.text('Termo de responsabilidade'), findsOneWidget);
+    await _tocar(tester, find.text('Ler o termo completo'));
+
+    expect(find.textContaining('TERMO DE RESPONSABILIDADE'), findsOneWidget);
+    expect(find.textContaining('Cliente: Paulo Sérgio Dias'), findsOneWidget);
+  });
+
+  testWidgets('O cliente aprova e aceita o termo com uma assinatura só', (
+    tester,
+  ) async {
+    final repositorio = await _abrir(tester, _link());
+
+    await _tocar(tester, _termo);
+    expect(
+      find.text('Vale para esta resposta e para o termo.'),
+      findsOneWidget,
+    );
+    await _assinar(tester);
+    await _tocar(tester, _declaracao);
+    await _tocar(tester, find.text('Aprovar e assinar'));
+
+    final resposta = repositorio.resposta!;
+    expect(resposta.aprovado, isTrue);
+    expect(resposta.tracos, startsWith('M'));
+    expect(resposta.termoTexto, contains('TERMO DE RESPONSABILIDADE'));
+    expect(resposta.termoTexto, contains('TecFix Assistência'));
+  });
+
+  testWidgets('Na recusa, o termo não vai junto', (tester) async {
+    final repositorio = await _abrir(tester, _link());
+
+    await _tocar(tester, _termo);
+    await _tocar(tester, find.text('Recusar orçamento'));
+    await tester.tap(find.text('Recusar'));
+    await tester.pumpAndSettle();
+
+    expect(repositorio.resposta!.aprovado, isFalse);
+    expect(repositorio.resposta!.termoTexto, isNull);
   });
 
   testWidgets('O cliente recusa o orçamento com um motivo', (tester) async {
@@ -178,7 +234,7 @@ void main() {
 
     expect(find.text('Recusar orçamento'), findsNothing);
     await _assinar(tester);
-    await _tocar(tester, find.byType(Checkbox));
+    await _tocar(tester, _declaracao);
     await _tocar(tester, find.widgetWithText(FilledButton, 'Assinar'));
 
     expect(repositorio.resposta!.aprovado, isNull);
@@ -191,11 +247,12 @@ void main() {
     final repositorio = await _abrir(tester, _link(temTermo: true));
 
     expect(find.byType(QuadroAssinatura), findsNothing);
+    expect(_termo, findsNothing);
     expect(
       find.textContaining('Não é preciso assinar de novo'),
       findsOneWidget,
     );
-    await _tocar(tester, find.byType(Checkbox));
+    await _tocar(tester, _declaracao);
     await _tocar(tester, find.text('Aprovar orçamento'));
 
     final resposta = repositorio.resposta!;

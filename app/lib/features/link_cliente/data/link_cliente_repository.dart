@@ -31,13 +31,16 @@ class LinkClienteRepository {
   }
 
   /// Aprova ou recusa o orçamento (`aprovado`), ou assina a entrada ou a
-  /// entrega. `tracos` é o desenho da assinatura.
+  /// entrega. `tracos` é o desenho da assinatura. Com [termoTexto], o
+  /// cliente também aceita o termo de responsabilidade, com o mesmo desenho.
   Future<void> responder(
     String token, {
     required String nome,
     String? tracos,
     bool? aprovado,
     String? observacao,
+    String? termoTexto,
+    int? termoVersao,
   }) async {
     try {
       await _supabase.rpc(
@@ -48,6 +51,8 @@ class LinkClienteRepository {
           'p_tracos': tracos,
           'p_aprovado': aprovado,
           'p_observacao': observacao,
+          'p_termo_texto': termoTexto,
+          'p_termo_versao': termoVersao,
         },
       );
     } on PostgrestException catch (erro) {
