@@ -61,7 +61,7 @@ Future<void> _assinarNaTela(BuildContext context, OsDetalhe os) async {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
-          content: Text('Retirada confirmada.'),
+          content: Text('Retirada confirmada. OS concluída.'),
           showCloseIcon: true,
         ),
       );

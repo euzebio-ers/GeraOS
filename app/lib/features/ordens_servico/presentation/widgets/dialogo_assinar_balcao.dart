@@ -98,12 +98,16 @@ class _AssinarNoBalcaoState extends State<_AssinarNoBalcao> {
                     ),
                   ),
                   const SizedBox(height: 24),
+                  // O nome vem do cadastro e não muda aqui: se estiver
+                  // errado, corrija o cadastro do cliente antes de assinar.
                   TextFormField(
                     controller: _nome,
+                    readOnly: true,
                     decoration: const InputDecoration(
                       labelText: 'Nome de quem assina',
+                      helperText: 'Nome do cadastro do cliente',
+                      suffixIcon: Icon(Icons.lock_outline_rounded),
                     ),
-                    textCapitalization: TextCapitalization.words,
                     validator: Validadores.nome,
                   ),
                   const SizedBox(height: 16),

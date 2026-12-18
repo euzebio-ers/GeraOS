@@ -26,26 +26,29 @@ bool jaAssinou(OsDetalhe os, MomentoAssinatura momento) => os.assinaturas.any(
       (momento != MomentoAssinatura.aprovacao || a.aprovado == true),
 );
 
+/// Se a entrada do aparelho ainda precisa ser confirmada. Com o termo de
+/// responsabilidade assinado, não: o termo já confirma o que foi registrado
+/// na chegada de cada OS (aparelho, defeito, estado e acessórios).
+bool _faltaEntrada(OsDetalhe os) =>
+    !os.cliente.temTermo &&
+    !_encerrada(os) &&
+    !_prontaOuEntregue(os) &&
+    !jaAssinou(os, MomentoAssinatura.entrada);
+
 /// O que ainda dá para pedir ao cliente pelo link, conforme o status da OS.
 List<FinalidadeLink> finalidadesDoLink(OsDetalhe os) => [
   if (_antesDoServico(os) &&
       os.itens.isNotEmpty &&
       !jaAssinou(os, MomentoAssinatura.aprovacao))
     FinalidadeLink.aprovarOrcamento,
-  if (!_encerrada(os) &&
-      !_prontaOuEntregue(os) &&
-      !jaAssinou(os, MomentoAssinatura.entrada))
-    FinalidadeLink.assinarEntrada,
+  if (_faltaEntrada(os)) FinalidadeLink.assinarEntrada,
   if (_prontaOuEntregue(os) && !jaAssinou(os, MomentoAssinatura.entrega))
     FinalidadeLink.assinarEntrega,
 ];
 
 /// O que o cliente ainda pode assinar no balcão, na tela da loja.
 List<MomentoAssinatura> momentosNoBalcao(OsDetalhe os) => [
-  if (!_encerrada(os) &&
-      !_prontaOuEntregue(os) &&
-      !jaAssinou(os, MomentoAssinatura.entrada))
-    MomentoAssinatura.entrada,
+  if (_faltaEntrada(os)) MomentoAssinatura.entrada,
   if (_prontaOuEntregue(os) && !jaAssinou(os, MomentoAssinatura.entrega))
     MomentoAssinatura.entrega,
 ];

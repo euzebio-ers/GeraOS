@@ -261,6 +261,19 @@ void main() {
     expect(find.text('Orçamento aprovado!'), findsOneWidget);
   });
 
+  testWidgets('O nome vem do cadastro e não pode ser trocado', (tester) async {
+    await _abrir(tester, _link());
+
+    final campo = tester.widget<TextField>(
+      find.descendant(
+        of: find.widgetWithText(TextFormField, 'Seu nome'),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(campo.readOnly, isTrue);
+    expect(campo.controller!.text, 'Paulo Sérgio Dias');
+  });
+
   testWidgets('Link usado avisa e não mostra a OS', (tester) async {
     await _abrir(tester, _link(situacao: SituacaoLink.usado));
 

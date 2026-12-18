@@ -293,12 +293,16 @@ class _FormularioState extends ConsumerState<_Formulario> {
             ),
           ],
           const SizedBox(height: 24),
+          // O nome vem do cadastro na assistência e não muda aqui.
           TextFormField(
             controller: _nome,
-            decoration: const InputDecoration(labelText: 'Seu nome'),
-            textCapitalization: TextCapitalization.words,
+            readOnly: true,
+            decoration: const InputDecoration(
+              labelText: 'Seu nome',
+              helperText: 'Se estiver errado, avise a assistência',
+              suffixIcon: Icon(Icons.lock_outline_rounded),
+            ),
             validator: Validadores.nome,
-            enabled: !_enviando,
           ),
           const SizedBox(height: 16),
           if (_comTermo)

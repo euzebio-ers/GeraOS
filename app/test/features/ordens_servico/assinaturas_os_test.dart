@@ -122,6 +122,39 @@ void main() {
     );
   });
 
+  test('Com o termo assinado, a entrada não é pedida de novo', () {
+    final os = _os(StatusOs.aguardandoAprovacao, comTermo: true);
+
+    expect(finalidadesDoLink(os), [FinalidadeLink.aprovarOrcamento]);
+    expect(momentosNoBalcao(os), isEmpty);
+    expect(
+      finalidadesDoLink(_os(StatusOs.emAndamento, comTermo: true)),
+      isEmpty,
+    );
+    expect(finalidadesDoLink(_os(StatusOs.pronta, comTermo: true)), [
+      FinalidadeLink.assinarEntrega,
+    ]);
+  });
+
+  testWidgets('Com o termo, a mensagem com link vai direto para o orçamento', (
+    tester,
+  ) async {
+    final assinaturas = await _abrir(
+      tester,
+      _os(StatusOs.aguardandoAprovacao, comTermo: true),
+    );
+
+    await _tocar(tester, find.text('Enviar OS'));
+    expect(
+      find.text('O cliente vê o orçamento e aprova ou recusa pelo celular'),
+      findsOneWidget,
+    );
+    await _tocar(tester, find.text('Mensagem com link para o cliente'));
+
+    expect(find.text('O que o cliente vai fazer?'), findsNothing);
+    expect(assinaturas.finalidadeCriada, FinalidadeLink.aprovarOrcamento);
+  });
+
   test('A mensagem do link chama pelo nome e traz o endereço', () {
     final texto = mensagemLinkCliente(
       _os(StatusOs.aguardandoAprovacao),
@@ -215,7 +248,7 @@ void main() {
     final balcao = assinaturas.balcao!;
     expect(balcao.momento, MomentoAssinatura.entrega);
     expect(balcao.nome, 'Marina Costa');
-    expect(find.text('Retirada confirmada.'), findsOneWidget);
+    expect(find.text('Retirada confirmada. OS concluída.'), findsOneWidget);
   });
 
   testWidgets('A retirada pelo celular do cliente gera o link na hora', (
